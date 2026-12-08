@@ -28,7 +28,8 @@ export const PROJETOS = [
       "Site para uma clínica veterinária com hotel, formação e treino. Os clientes pedem marcações num assistente passo a passo com calendário de disponibilidade, e a equipa aceita ou recusa os pedidos num painel de administração. Os dados pessoais ficam protegidos por políticas de acesso no Supabase. Animações com transições entre páginas e serviços em scroll horizontal.",
     tech: ["React", "TypeScript", "Tailwind CSS", "GSAP", "Supabase"],
     img: pataViva,
-    links: [],
+    nota: "Na demo, os dados ficam só no teu browser e o painel de administração está aberto em /admin.",
+    links: [{ label: "Ver demo", tipo: "demo", url: "/demos/pata-viva/" }],
   },
   {
     id: "dolce-onda",
@@ -39,7 +40,7 @@ export const PROJETOS = [
       "Site para uma gelataria italiana artesanal. O hero tem um cone de gelado em 3D, as secções animam ao fazer scroll e há tema claro e escuro. No take-away, o cliente monta o gelado no site e o pedido segue para o Uber Eats para pagar.",
     tech: ["Three.js", "GSAP", "JavaScript", "HTML", "CSS"],
     img: dolceOnda,
-    links: [],
+    links: [{ label: "Ver demo", tipo: "demo", url: "/demos/dolce-onda/" }],
   },
   {
     id: "agulha-firme",
@@ -50,7 +51,7 @@ export const PROJETOS = [
       "Site para uma marca de peluches de crochet feitos à mão. Tem uma galeria da coleção e um simulador onde se escolhe o modelo, a cor do fio e as iniciais a bordar, com pré-visualização. O pedido fica pronto a enviar por mensagem no Instagram.",
     tech: ["JavaScript", "HTML", "CSS"],
     img: agulhaFirme,
-    links: [],
+    links: [{ label: "Ver demo", tipo: "demo", url: "/demos/agulha-firme/" }],
   },
   {
     id: "viriatos",
@@ -86,7 +87,11 @@ export const PROJETOS = [
       "Liga estudantes e ex-estudantes, empresas, gestores de departamento e um administrador para gerir propostas de emprego num só sítio. Inclui autenticação, persistência em base de dados e permissões por perfil.",
     tech: ["React", "Node.js", "PostgreSQL", "Vite", "JavaScript"],
     img: pixelframe,
-    links: [{ label: "Ver código", tipo: "github", url: "https://github.com/lipyc/PI3_2025" }],
+    nota: "Na demo, o servidor é simulado no browser: entra com uma das contas de teste (estudante, empresa, gestor ou admin) no ecrã de login.",
+    links: [
+      { label: "Ver demo", tipo: "demo", url: "/demos/pixel-frame/" },
+      { label: "Ver código", tipo: "github", url: "https://github.com/lipyc/PI3_2025" },
+    ],
   },
   {
     id: "portfolio",

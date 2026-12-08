@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { FaBehance, FaGithub } from "react-icons/fa";
+import { FiArrowUpRight } from "react-icons/fi";
 import Marca from "../components/Marca";
 import { CATEGORIAS, PROJETOS } from "../data/projetos";
 import { gsap, Flip, ScrollTrigger, desenhar, prefersReducedMotion, useGSAP } from "../lib/gsap";
@@ -220,12 +221,20 @@ function Detalhe({ projeto, aoFechar }) {
           <h3 id="detalhe-titulo">{projeto.titulo}</h3>
           <p>{projeto.texto}</p>
           <p className="detalhe__tech">Feito com {formatarLista(projeto.tech)}.</p>
+          {projeto.nota && <p className="detalhe__nota">{projeto.nota}</p>}
           {projeto.links.length > 0 && (
             <div className="detalhe__links">
               {projeto.links.map((l) => (
-                <a key={l.url} href={l.url} target="_blank" rel="noreferrer">
-                  {l.tipo === "github" ? <FaGithub aria-hidden="true" /> : <FaBehance aria-hidden="true" />}
+                <a
+                  key={l.url}
+                  href={l.url}
+                  className={l.tipo === "demo" ? "detalhe__link--demo" : undefined}
+                  {...(l.tipo === "demo" ? {} : { target: "_blank", rel: "noreferrer" })}
+                >
+                  {l.tipo === "github" && <FaGithub aria-hidden="true" />}
+                  {l.tipo === "behance" && <FaBehance aria-hidden="true" />}
                   {l.label}
+                  {l.tipo === "demo" && <FiArrowUpRight aria-hidden="true" />}
                 </a>
               ))}
             </div>

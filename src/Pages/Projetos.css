@@ -209,6 +209,20 @@
   background: var(--lapis);
 }
 
+.detalhe__links a.detalhe__link--demo {
+  background: var(--lapis);
+}
+
+.detalhe__links a.detalhe__link--demo:hover {
+  background: var(--tinta);
+}
+
+.detalhe__nota {
+  margin-top: 0.75rem;
+  font-size: 0.9em;
+  opacity: 0.75;
+}
+
 .detalhe__fechar {
   position: absolute;
   top: 0.9rem;

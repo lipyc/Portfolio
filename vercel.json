@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    { "source": "/demos/pata-viva/:path*", "destination": "/demos/pata-viva/index.html" },
+    { "source": "/demos/pixel-frame/:path*", "destination": "/demos/pixel-frame/index.html" }
+  ]
+}
