@@ -27,6 +27,8 @@
 
   --margem: clamp(1.25rem, 5vw, 4.5rem);
   --max: 1360px;
+  --cabecalho: 4.5rem; /* altura do cabeçalho fixo */
+  --respiro: clamp(2.5rem, 7vh, 5rem); /* espaço vertical igual em todas as secções */
 
   color-scheme: light;
 }
@@ -40,7 +42,8 @@
 html {
   font-size: 112.5%; /* 18px */
   scroll-behavior: smooth;
-  scroll-padding-top: 5rem;
+  /* cada secção já reserva o espaço do cabeçalho: âncoras alinham ao topo */
+  scroll-padding-top: 0;
   -webkit-text-size-adjust: 100%;
 }
 
@@ -107,10 +110,17 @@ button {
 }
 
 .secao {
-  padding: clamp(5rem, 12vw, 9rem) var(--margem);
+  /* cada secção ocupa pelo menos o ecrã inteiro, com o conteúdo centrado na vertical */
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: calc(var(--cabecalho) + var(--respiro)) var(--margem) var(--respiro);
 }
 
 .secao__interior {
+  width: 100%;
   max-width: var(--max);
   margin: 0 auto;
 }

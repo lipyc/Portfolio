@@ -1,8 +1,9 @@
 .inicio {
+  min-height: 100vh;
   min-height: 100svh;
   max-width: calc(var(--max) + 2 * var(--margem));
   margin: 0 auto;
-  padding: 7rem var(--margem) 4rem;
+  padding: calc(var(--cabecalho) + var(--respiro)) var(--margem) var(--respiro);
   display: grid;
   grid-template-columns: repeat(12, 1fr);
   grid-template-rows: auto 1fr;
@@ -99,7 +100,7 @@
 @media (max-width: 900px) {
   .inicio {
     grid-template-rows: auto auto auto;
-    padding-top: 6rem;
+    align-content: center;
     align-items: start;
   }
 
