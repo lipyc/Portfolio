@@ -1,64 +1,42 @@
+import aboutImg from "../assets/about.webp";
 import "./Sobre.css";
-import aboutImg from "../assets/about.jpg";
-import ScrollElement from "../components/ScrollElement";
-import { RandomizedTextEffect } from "../components/RandomizedTextEffect";
 
 function Sobre() {
   return (
-    <section className="sobre">
-      {/* TÍTULO */}
-      <div className="sobre__header">
-        <ScrollElement direction="down">
-          <h2>
-            <RandomizedTextEffect text="Sobre Mim" />
-          </h2>
-        </ScrollElement>
-      </div>
+    <section id="sobre" className="secao sobre">
+      <div className="secao__interior sobre__grelha">
+        <h2 className="secao__titulo sobre__titulo">Sobre mim</h2>
 
-      {/* GRID PRINCIPAL */}
-      <div className="sobre__grid">
-        <div className="sobre__image">
-          <ScrollElement direction="left">
-            <img src={aboutImg} alt="Sobre mim" />
-          </ScrollElement>
-        </div>
+        <figure className="sobre__foto">
+          <img
+            src={aboutImg}
+            alt="Rodrigo sentado numa rocha com um vale verde e amarelo atrás"
+            width="1200"
+            height="1800"
+            loading="lazy"
+          />
+        </figure>
 
-        <div className="sobre__content">
-          <ScrollElement direction="right">
-            <p>
-              O meu nome é Rodrigo, tenho 25 anos e sou de Viseu.
-              Sou licenciado em Tecnologias e Design de Multimédia no
-              Instituto Politécnico de Viseu.
-            </p>
-
-            <p>
-              Iniciei a minha jornada profissional como fotógrafo freelancer,
-              trabalhando em eventos (casamentos) e ensaios fotográficos.
-              Esta experiência aprimorou a minha sensibilidade visual,
-              atenção aos detalhes e comunicação com clientes.
-            </p>
-
-            <p>
-              Valorizo o trabalho em equipa e a colaboração em projetos
-              multidisciplinares, focando-me sempre na entrega de soluções
-              funcionais, escaláveis e bem estruturadas.
-            </p>
-
-                  {/* INTERESSES PESSOAIS */}
-      <div className="sobre__interests">
-        <h3>Interesses Pessoais</h3>
-        <ul>
-      <li style={{ "--i": 1 }}> Fotografia</li>
-      <li style={{ "--i": 2 }}>Design </li>
-      <li style={{ "--i": 3 }}> Música</li>
-      <li style={{ "--i": 4 }}>Viagens e Cultura</li>
-      <li style={{ "--i": 5 }}> Exploração de novas tecnologias</li>
-        </ul>
-      </div>
-          </ScrollElement>
+        <div className="sobre__texto">
+          <p className="sobre__abertura">
+            Tenho 25 anos, sou de Viseu e licenciei-me em Tecnologias e Design de Multimédia no
+            Instituto Politécnico de Viseu.
+          </p>
+          <p>
+            Comecei como fotógrafo freelancer, em casamentos e ensaios. Foi aí que aprendi a olhar
+            para os detalhes, a enquadrar e a perceber o que um cliente quer antes de o dizer. Hoje
+            levo esse olhar para o design e para o código.
+          </p>
+          <p>
+            Gosto de trabalhar em equipas multidisciplinares e de entregar soluções funcionais,
+            escaláveis e bem estruturadas.
+          </p>
+          <p className="sobre__interesses">
+            Fora do ecrã: fotografia, design, música, viagens e cultura, e qualquer tecnologia nova
+            que valha a pena experimentar.
+          </p>
         </div>
       </div>
-
     </section>
   );
 }

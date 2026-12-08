@@ -1,126 +1,128 @@
-.header {
+.saltar {
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  max-width: 1900px;
-  margin: 0 auto;
-  height: 64px;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 200;
+  padding: 0.5rem 1rem;
+  background: var(--tinta);
+  color: var(--papel);
+  transform: translateY(-200%);
+}
 
+.saltar:focus {
+  transform: none;
+}
+
+.cabecalho {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 100;
   display: flex;
   align-items: center;
   justify-content: space-between;
-
-  padding: 0 40px;
-  z-index: 20;
-
-  background: transparent;
+  gap: 2rem;
+  padding: 0.85rem var(--margem);
+  background: color-mix(in srgb, var(--papel) 88%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: background-color 0.4s, color 0.4s;
 }
 
-/* Logo */
-.header__logo img {
-  height: 42px;
-  width: auto;
-  object-fit: contain;
+.cabecalho--escuro {
+  background: color-mix(in srgb, var(--pelicula) 88%, transparent);
+  color: var(--pelicula-texto);
 }
 
-/* Navegação desktop */
-.header__nav {
+.cabecalho__marca {
   display: flex;
-  gap: 28px;
-}
-
-.header__nav a {
-  color: white;
+  align-items: center;
+  gap: 0.6rem;
   text-decoration: none;
-  font-size: 0.95rem;
-  opacity: 0.85;
+  font-family: var(--display);
+  font-stretch: 80%;
+  font-weight: 700;
+  font-size: var(--t-1);
+}
+
+.cabecalho__marca img {
+  width: 34px;
+  height: auto;
+}
+
+.cabecalho__nav {
+  display: flex;
+  gap: clamp(1.25rem, 3vw, 2.5rem);
+}
+
+.cabecalho__nav a {
   position: relative;
-  transition: opacity 0.2s ease;
+  text-decoration: none;
+  font-family: var(--display);
+  font-stretch: 90%;
+  font-weight: 500;
+  font-size: 0.9rem;
+  padding: 0.25rem 0;
 }
 
-.header__nav a:hover {
-  opacity: 1;
+.cabecalho__nav a:hover {
+  color: var(--lapis);
 }
 
-/* underline */
-.header__nav a::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  bottom: -6px;
-  width: 0%;
-  height: 2px;
-  background: white;
-  transition: width 0.3s ease;
+.cabecalho--escuro .cabecalho__nav a:hover {
+  color: #ff5a73;
 }
 
-.header__nav a:hover::after {
-  width: 100%;
+.cabecalho__nav .marca--sublinhado {
+  left: -6%;
+  width: 112%;
+  bottom: -0.35rem;
+  height: 0.55rem;
 }
 
-.header__burger {
+.cabecalho__menu {
   display: none;
-  flex-direction: column;
-  gap: 6px;
+  background: none;
+  border: 0;
+  padding: 0.4rem 0;
+  font-family: var(--display);
+  font-weight: 600;
   cursor: pointer;
 }
 
-.header__burger span {
-  width: 26px;
-  height: 2px;
-  background: white;
-  transition: all 0.3s ease;
-}
-
-@media (max-width: 900px) {
-  .header {
-    /* allow full-width on small screens */
-    left: 0;
-    right: 0;
-    max-width: none;
-    padding: 0 24px;
+@media (max-width: 760px) {
+  .cabecalho__menu {
+    display: block;
   }
 
-  .header__nav {
+  .cabecalho__nav {
     position: fixed;
-    top: 64px;
-    right: -100%;
-    width: 100%;
-    height: calc(100vh - 64px);
-
-    background: rgba(0, 0, 0, 0.85);
-    backdrop-filter: blur(10px);
-
+    inset: 3.6rem 0 auto;
     flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 32px;
-
-    transition: right 0.4s ease;
+    gap: 0;
+    padding: 0.5rem var(--margem) 1.5rem;
+    background: var(--papel);
+    color: var(--tinta);
+    box-shadow: 0 24px 40px -24px rgb(27 29 31 / 0.35);
+    clip-path: inset(0 0 100% 0);
+    visibility: hidden;
+    transition: clip-path 0.45s cubic-bezier(0.65, 0, 0.35, 1), visibility 0s 0.45s;
   }
 
-  .header__nav.open {
-    right: 0;
+  .cabecalho--aberto .cabecalho__nav {
+    clip-path: inset(0 0 0 0);
+    visibility: visible;
+    transition: clip-path 0.45s cubic-bezier(0.65, 0, 0.35, 1);
   }
 
-  .header__nav a {
-    font-size: 1.2rem;
+  .cabecalho__nav a {
+    font-size: var(--t-4);
+    font-stretch: 62%;
+    font-weight: 800;
+    padding: 0.5rem 0;
+    align-self: flex-start;
   }
 
-  .header__burger {
-    display: flex;
+  .cabecalho__nav .marca--sublinhado {
+    bottom: 0.2rem;
   }
-}
-
-
-/* LINK ATIVO */
-.header__nav a.active {
-  opacity: 1;
-  color:#ff3b3b;  
-}
-
-.header__nav a.active::after {
-  width: 100%;
-  background: #ff3b3b;
 }

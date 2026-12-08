@@ -1,102 +1,61 @@
 .competencias {
-  width: 100%;
-  padding: 60px 80px;
-  box-sizing: border-box;
-  color: white;
-
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center; /* centra verticalmente */
-  
-}
-.competencias__title {
-  font-size: 3rem;
-  margin-bottom: 40px;
-  color: #ff3b3b;
-  text-align: center;
+  padding-top: 0;
 }
 
-.competencias__grid {
-  width: 100%;
-  max-width: 1100px;
+.competencias__lista {
+  margin: 0;
+  border-top: 1px solid rgb(27 29 31 / 0.18);
+}
+
+.competencias__linha {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); /* antes era 220px */
-  gap: 30px;
+  grid-template-columns: minmax(10rem, 1fr) 2fr;
+  gap: 1.5rem;
+  align-items: baseline;
+  padding: 1.15rem 0;
+  border-bottom: 1px solid rgb(27 29 31 / 0.18);
 }
 
-/* CARD */
-.competencias__card {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 16px;
-  padding: 40px 30px; /* mantém o padding maior */
-  text-align: center;
-  backdrop-filter: blur(6px);
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
+.competencias__linha dt {
+  font-family: var(--display);
+  font-stretch: 62%;
+  font-weight: 800;
+  font-size: var(--t-4);
+  line-height: 1;
 }
 
-.competencias__card:hover {
-  transform: translateY(-6px);
-  box-shadow: 0 0 25px rgba(255, 0, 0, 0.583);
-  z-index: 10;
+.competencias__linha dd {
+  margin: 0;
 }
 
-.competencias__card h3 {
-  margin-bottom: 25px;
-  color: #ff3b3b;
-  font-size: 1.8rem; /* maior */
-}
-
-/* ICONES */
-.competencias__icons {
+.competencias__linha ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
   display: flex;
-  justify-content: center;
-  gap: 20px;
   flex-wrap: wrap;
+  gap: 0.5rem 1.75rem;
 }
 
-.competencias__icons span {
-  position: relative;
-  font-size: 3rem;
-  cursor: pointer;
+.competencias__linha li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: var(--t-2);
 }
 
-/* TOOLTIP */
-.competencias__icons span::after {
-  content: attr(data-tooltip);
-  position: absolute;
-  bottom: -25px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: rgba(0, 0, 0, 0.85);
-  color: white;
-  padding: 6px 12px;
-  border-radius: 6px;
-  font-size: 0.75rem;
-  white-space: nowrap;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.2s ease;
-  z-index: 10;
+.competencias__linha svg {
+  color: var(--grafite);
+  font-size: 1.05em;
 }
 
-.competencias__icons span:hover::after {
-  opacity: 1;
-}
-
-.competencias__icons svg {
-  transition: transform 0.2s ease, color 0.2s ease;
-}
-
-.competencias__icons span:hover svg {
-  transform: scale(1.2);
-  color: #ff3b3b;
-}
-
-/* RESPONSIVO */
 @media (max-width: 600px) {
-  .competencias {
-    padding: 40px 20px;
+  .competencias__linha {
+    grid-template-columns: 1fr;
+    gap: 0.6rem;
+  }
+
+  .competencias__linha li {
+    font-size: var(--t-1);
   }
 }

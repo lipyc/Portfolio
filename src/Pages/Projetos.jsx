@@ -1,361 +1,242 @@
-import React, { useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { FaBehance, FaGithub } from "react-icons/fa";
+import Marca from "../components/Marca";
+import { CATEGORIAS, PROJETOS } from "../data/projetos";
+import { gsap, Flip, ScrollTrigger, desenhar, prefersReducedMotion, useGSAP } from "../lib/gsap";
 import "./Projetos.css";
-import { RandomizedTextEffect } from '../components/RandomizedTextEffect'
-import academico from "../assets/academico.png";
-import portfolio from "../assets/portfolio.png";
-import pixelframe from "../assets/Pixel&Frame.png";
-import pavao from "../assets/pavao.jpg";
-import caramulo from "../assets/caramulo.jpg";
-import blueorange from "../assets/blueorange.jpg";
-import rs from "../assets/rS.png";
-import malte from "../assets/malte.png";
-import a_galhofa from "../assets/a_galhofa.png";
-import {
-  FaBehance,
-  FaTimes,
-  FaGithub,
-  FaChevronLeft,
-  FaChevronRight,
-} from "react-icons/fa";
+
+const contar = (cat) => (cat === "tudo" ? PROJETOS.length : PROJETOS.filter((p) => p.categoria === cat).length);
 
 function Projetos() {
-  const [modalOpen, setModalOpen] = useState(false);
-  const [selectedProject, setSelectedProject] = useState(null);
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [cardsVisible, setCardsVisible] = useState(3);
-  const [selectedTech, setSelectedTech] = useState(null);
+  const raiz = useRef(null);
+  const estadoFlip = useRef(null);
+  const marcasFiltro = useRef({});
+  const marcasFoto = useRef({});
+  const origem = useRef(null);
+  const [filtro, setFiltro] = useState("tudo");
+  const [aberto, setAberto] = useState(null);
 
-  React.useEffect(() => {
-    const handleResize = () => {
-      if (window.innerWidth <= 768) {
-        setCardsVisible(1);
-      } else {
-        setCardsVisible(3);
-      }
+  // Revelação única: os fotogramas "revelam" quando a folha entra no ecrã.
+  useGSAP(
+    () => {
+      if (prefersReducedMotion()) return;
+      const fotos = gsap.utils.toArray(".fotograma__img img");
+      gsap.set(fotos, { filter: "grayscale(1) brightness(2.2) contrast(0.4)" });
+      ScrollTrigger.batch(fotos, {
+        start: "top 85%",
+        once: true,
+        onEnter: (lote) =>
+          gsap.to(lote, {
+            filter: "grayscale(0) brightness(1) contrast(1)",
+            duration: 1.6,
+            ease: "power2.out",
+            stagger: 0.12,
+          }),
+      });
+    },
+    { scope: raiz }
+  );
+
+  // Filtro: guarda o estado antes de mudar e anima a reorganização com Flip.
+  const escolherFiltro = (cat) => {
+    if (cat === filtro) return;
+    estadoFlip.current = {
+      estado: Flip.getState(raiz.current.querySelectorAll(".fotograma")),
+      altura: raiz.current.querySelector(".folha").offsetHeight,
     };
-    handleResize();
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
-  }, []);
-
-  const techList = [
-    "HTML", "CSS", "JavaScript", "React", "Node.js", "PostgreSQL",
-    "Adobe Lightroom", "Adobe Photoshop", "Adobe Illustrator", "Figma", "Adobe Indesign"
-  ];
-
-  const projects = [
-    {
-      title: "Viriatos Scouting",
-      description: "Aplicação Web e Mobile para o Académico de Viseu.",
-      modalText:
-        "Este projeto foi desenvolvido para análise de jogadores, relatórios técnicos e estatísticas avançadas. Inclui dashboards e gestão de utilizadores.",
-      tech: ["HTML" , "CSS" , "JavaScript", "React", "Node.js", "PostgreSQL"],
-      img: academico,
-
-      buttons: [
-        {
-          label: "Frontend",
-          icon: "github",
-          url: "https://github.com/gilgraca/frontendPI4",
-        },
-        {
-          label: "Backend",
-          icon: "github",
-          url: "https://github.com/gilgraca/backendPI4",
-        },
-      ],
-    },
-    {
-      title: "Site promocional Viriatos Scouting",
-      description:
-        "Uma landing page moderna e responsiva para promover o a aplicação Web e Mobile Viriatos Scouting.",
-      tech: ["HTML", "CSS", "JavaScript"],
-      img: academico,
-       buttons: [
-        {
-          label: "Frontend",
-          icon: "github",
-          url: "https://github.com/gilgraca/sitepromocional",
-        },
-      ],
-    },
-    {
-      title: "Portfolio",
-      description:
-        "Portfolio pessoal moderno e responsivo para mostrar projetos e competências.",
-      tech: ["React", "Node.js", "Vite", "JavaScript"],
-      img: portfolio,
-      buttons: [
-        {
-          label: "Frontend",
-          icon: "github",
-          url: "https://github.com/lipyc/Portfolio",
-        },
-      ],
-    },
-    {
-      title: "Pixel & Frame",
-      description:
-        "Plataforma web de gestão e divulgação de propostas de emprego",
-      modalText:
-      "Este projeto consiste numa plataforma web online que faz a ligação entre estudantes/ex-estudantes, empresas, gestores de departamento e um administrador, permitindo a gestão e divulgação de propostas de emprego de forma centralizada. A aplicação comunica diretamente com uma base de dados, garantindo persistência de informação, autenticação de utilizadores e controlo de permissões consoante o perfil.",
-      tech: ["React", "Node.js", "Vite", "JavaScript", "PostgreSQL", "HTML", "CSS"],
-      img: pixelframe,
-      buttons: [
-        {
-          label: "Frontend&Backend",
-          icon: "github",
-          url: "https://github.com/lipyc/PI3_2025",
-        },
-      ],
-    },
-    {
-      title: "Peacock",
-      description:
-        "Album de fotografias de um pavão.",
-      modalText:
-      "Este projeto é um álbum de fotografias de um pavão, onde cada fotografia é apresentada com detalhe.",
-      tech: ["Adobe Lightroom", "Adobe Photoshop"],
-      img: pavao,
-      buttons: [
-        {
-          //label: "Behance",
-          icon: "behance",
-          url: "https://www.behance.net/gallery/245182109/Peacock",
-        },
-      ],
-    },
-    {
-      title: "Caramulo 2k25",
-      description:
-        "Album de fotografias sobre o evento Caramulo Motorfestival.",
-      modalText:
-      "Este projeto é um álbum de fotografias sobre o evento Caramulo Motorfestival realizado em 2025, onde cada fotografia é apresentada com detalhe.",
-      tech: ["Adobe Lightroom", "Adobe Photoshop"],
-      img: caramulo,
-      buttons: [
-        {
-          //label: "Behance",
-          icon: "behance",
-          url: "https://www.behance.net/gallery/245183035/Caramulo2k25",
-        },
-      ],
-    },
-    {
-      title: "Blue & Orange",
-      description:
-        "Album de fotografia urbana.",
-      modalText:
-      "Este álbum foi editado seguindo a estética Teal and Orange, criando um contraste vibrante e cinematográfico entre tons frios e quentes. Cada fotografia é apresentada com detalhe, destacando a harmonia entre os elementos urbanos e a paleta de cores escolhida.",
-      tech: ["Adobe Lightroom", "Adobe Photoshop"],
-      img: blueorange,
-      buttons: [
-        {
-          //label: "Behance",
-          icon: "behance",
-          url: "https://www.behance.net/gallery/245185921/Blue-Orange",
-        },
-      ],
-    },
-    {
-      title: "RS - Logo Design",
-      description:
-        "Design de um logotipo pessoal Rodrigo Simões.",
-      modalText:
-      "Este projeto apresenta um manual de identidade sobre um design de um logotipo pessoal Rodrigo Simões, seguindo uma estética moderna e minimalista. O logotipo combina elementos abstratos num estilo urbano com uma paleta de cores harmoniosa, representando a identidade visual do proprietário.",
-      tech: ["Adobe Illustrator", "Figma"],
-      img: rs,
-      buttons: [
-        {
-          //label: "Behance",
-          icon: "behance",
-          url: "https://www.behance.net/gallery/245192491/RS-Logo-Design",
-        },
-      ],
-    },
-    {
-      title: "Malte Verde - Logo Design",
-      description:
-        "Design de um logotipo para a marca de bebidas artesanais.",
-      modalText:
-      "Este projeto apresenta um manual de identidade sobre um design de um logotipo para a marca de bebidas artesanais Malte Verde, seguindo uma estética moderna e minimalista.",
-      tech: ["Adobe Illustrator", "Adobe Indesign", "Figma"],
-      img: malte,
-      buttons: [
-        {
-          //label: "Behance",
-          icon: "behance",
-          url: "https://www.behance.net/gallery/235804835/Manual-de-identidade-Malte-Verde",
-        },
-      ],
-    },
-     {
-      title: "A galhofa - Manual de identidade",
-      description:
-        "Design de um manual de identidade para a marca A galhofa.",
-      modalText:
-      "Este projeto apresenta um manual de identidade para a marca A galhofa, seguindo uma estética moderna e minimalista. O manual inclui o logotipo, cores, tipografia e diretrizes de uso.",
-      tech: ["Adobe Illustrator", "Affinity Designer"],
-      img: a_galhofa,
-      buttons: [
-        {
-          //label: "Behance",
-          icon: "behance",
-          url: "https://www.behance.net/gallery/258577433/A-galhofa",
-        },
-      ],
-    },
-   
-    // Adicionar mais projetos se quiser testar navegação
-  ];
-
-  // Filtragem dos projetos por tecnologia
-  const filteredProjects = selectedTech
-    ? projects.filter(p => p.tech.includes(selectedTech))
-    : projects;
-
-  const maxIndex = Math.max(0, filteredProjects.length - cardsVisible);
-
-  const handlePrev = () => {
-    setCurrentIndex((prev) => Math.max(0, prev - 1));
-  };
-  const handleNext = () => {
-    setCurrentIndex((prev) => Math.min(maxIndex, prev + 1));
+    setFiltro(cat);
   };
 
-  // Reset index ao mudar filtro
-  React.useEffect(() => {
-    setCurrentIndex(0);
-  }, [selectedTech, cardsVisible]);
+  useLayoutEffect(() => {
+    CATEGORIAS.forEach(({ id }) => desenhar(marcasFiltro.current[id], { reverse: id !== filtro, duration: 0.45 }));
+
+    const antes = estadoFlip.current;
+    if (!antes) return;
+    estadoFlip.current = null;
+    if (prefersReducedMotion()) return;
+
+    // Com absolute: true a grelha colapsa durante o Flip; animamos a altura
+    // da antiga para a nova para a página não saltar.
+    const folha = raiz.current.querySelector(".folha");
+    const alturaNova = folha.offsetHeight;
+    gsap.fromTo(
+      folha,
+      { height: antes.altura },
+      { height: alturaNova, duration: 0.65, ease: "power3.inOut", clearProps: "height" }
+    );
+
+    Flip.from(antes.estado, {
+      duration: 0.65,
+      ease: "power3.inOut",
+      absolute: true,
+      scale: true,
+      nested: true,
+      onEnter: (els) => gsap.fromTo(els, { autoAlpha: 0, scale: 0.85 }, { autoAlpha: 1, scale: 1, duration: 0.5, delay: 0.15 }),
+      onLeave: (els) => gsap.to(els, { autoAlpha: 0, scale: 0.85, duration: 0.35 }),
+      onComplete: () => ScrollTrigger.refresh(),
+    });
+  }, [filtro]);
+
+  const abrir = (projeto, botao) => {
+    origem.current = botao;
+    setAberto(projeto);
+  };
 
   return (
-    <section className="projetos" id="projetos">
-      <h2 className="projetos__title"> <RandomizedTextEffect text="Projetos" /></h2>
+    <section id="projetos" className="secao projetos" ref={raiz}>
+      <div className="secao__interior">
+        <div className="projetos__topo">
+          <h2 className="secao__titulo">Projetos</h2>
 
-      {/* Secção de filtros por tecnologia */}
-      <div className="projetos__tech-filter-row">
-        <span className="tech-filter-label">Filtrar por:</span>
-        <div className="projetos__tech-filter">
-          {techList.map((tech) => (
-            <button
-              key={tech}
-              className={`tech-filter-btn${selectedTech === tech ? ' active' : ''}`}
-              onClick={() => setSelectedTech(selectedTech === tech ? null : tech)}
-            >
-              {tech}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          width: "100%",
-          justifyContent: "center",
-        }}
-      >
-        <button
-          className="arrow"
-          onClick={handlePrev}
-          disabled={currentIndex === 0}
-          style={{ marginRight: 16 }}
-        >
-          <FaChevronLeft />
-        </button>
-
-        <div className="projetos__grid" style={{ flex: 1 }}>
-          {filteredProjects
-            .slice(currentIndex, currentIndex + cardsVisible)
-            .map((project, index) => (
-              <div
-                key={index + currentIndex}
-                className="projeto__card"
-                onClick={() => {
-                  setSelectedProject(project);
-                  setModalOpen(true);
-                }}
+          <div className="projetos__filtros" role="group" aria-label="Filtrar projetos">
+            {CATEGORIAS.map(({ id, label }) => (
+              <button
+                key={id}
+                type="button"
+                aria-pressed={filtro === id}
+                onClick={() => escolherFiltro(id)}
               >
-                <div className="card__image">
-                  <img src={project.img} alt={project.title} />
-                </div>
-                <div className="card__content">
-                  <h3>{project.title}</h3>
-                  <p>{project.description}</p>
-                  <div className="card__tech">
-                    {project.tech.map((tech, i) => (
-                      <span key={i}>{tech}</span>
-                    ))}
-                  </div>
-                </div>
-              </div>
+                {label} <span className="projetos__contagem">{contar(id)}</span>
+                <Marca tipo="sublinhado" espessura={2.5} ref={(el) => (marcasFiltro.current[id] = el)} />
+              </button>
             ))}
-        </div>
-
-        <button
-          className="arrow"
-          onClick={handleNext}
-          disabled={currentIndex === maxIndex}
-          style={{ marginLeft: 16 }}
-        >
-          <FaChevronRight />
-        </button>
-      </div>
-
-      {modalOpen && selectedProject && (
-        <div className="modal-overlay" onClick={() => setModalOpen(false)}>
-          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
-            <button className="modal-close" onClick={() => setModalOpen(false)}>
-              <FaTimes />
-            </button>
-
-            <div className="modal-body">
-              <div className="modal-image">
-                <img src={selectedProject.img} alt={selectedProject.title} />
-              </div>
-
-              <div className="modal-info">
-                <h2>{selectedProject.title}</h2>
-                <p>{selectedProject.modalText}</p>
-
-                <div className="modal-tech">
-                  {selectedProject.tech.map((tech, i) => (
-                    <span key={i}>{tech}</span>
-                  ))}
-                </div>
-
-                <div className="modal-actions">
-                  {selectedProject.buttons?.map((btn, i) => {
-                    if (btn.type === "disabled") {
-                      return (
-                        <span key={i} className="modal-btn disabled">
-                          {btn.label}
-                        </span>
-                      );
-                    }
-                    return (
-                      <a
-                        key={i}
-                        href={btn.url}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="modal-btn"
-                      >
-                        {btn.icon === "github" && <FaGithub />}
-                        {btn.icon === "behance" && <FaBehance />}
-                        {btn.label}
-                      </a>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
           </div>
         </div>
+
+        <ul className="folha" aria-live="polite">
+          {PROJETOS.map((p, i) => {
+            const visivel = filtro === "tudo" || p.categoria === filtro;
+            return (
+              <li key={p.id} className={`fotograma${visivel ? "" : " fotograma--oculto"}`} data-flip-id={p.id}>
+                <button
+                  type="button"
+                  className="fotograma__botao"
+                  onClick={(e) => abrir(p, e.currentTarget)}
+                  onMouseEnter={() => desenhar(marcasFoto.current[p.id])}
+                  onMouseLeave={() => desenhar(marcasFoto.current[p.id], { reverse: true })}
+                  onFocus={() => desenhar(marcasFoto.current[p.id])}
+                  onBlur={() => desenhar(marcasFoto.current[p.id], { reverse: true })}
+                >
+                  <span className="fotograma__borda" aria-hidden="true">
+                    <span>▸ {String(i + 1).padStart(2, "0")}</span>
+                    <span>{CATEGORIAS.find((c) => c.id === p.categoria).label}</span>
+                  </span>
+                  <span className="fotograma__img">
+                    <img src={p.img} alt="" loading="lazy" />
+                    <Marca tipo="circulo" espessura={2.4} inset="-10% -8%" ref={(el) => (marcasFoto.current[p.id] = el)} />
+                  </span>
+                  <span className="fotograma__titulo">{p.titulo}</span>
+                  <span className="fotograma__resumo">{p.resumo}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+
+      {aberto && (
+        <Detalhe
+          projeto={aberto}
+          aoFechar={() => {
+            setAberto(null);
+            origem.current?.focus({ preventScroll: true });
+          }}
+        />
       )}
     </section>
   );
 }
+
+function Detalhe({ projeto, aoFechar }) {
+  const fundo = useRef(null);
+  const painel = useRef(null);
+  const fechar = useRef(null);
+  const tl = useRef(null);
+
+  useGSAP(() => {
+    if (prefersReducedMotion()) return;
+    tl.current = gsap
+      .timeline()
+      .from(fundo.current, { autoAlpha: 0, duration: 0.3, ease: "none" })
+      .from(painel.current, { clipPath: "inset(100% 0% 0% 0%)", duration: 0.6, ease: "power4.inOut" }, 0)
+      .from(
+        painel.current.querySelector("img"),
+        { filter: "grayscale(1) brightness(2.2) contrast(0.4)", duration: 1.4, ease: "power2.out" },
+        0.3
+      )
+      .from(painel.current.querySelectorAll(".detalhe__info > *"), { autoAlpha: 0, y: 12, stagger: 0.06, duration: 0.5 }, 0.35);
+  });
+
+  const sair = () => {
+    if (!tl.current) return aoFechar();
+    tl.current.timeScale(1.8).reverse().eventCallback("onReverseComplete", aoFechar);
+  };
+
+  useEffect(() => {
+    fechar.current?.focus();
+    const anterior = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const tecla = (e) => {
+      if (e.key === "Escape") sair();
+      // mantém o foco dentro do painel
+      if (e.key === "Tab") {
+        const focaveis = painel.current.querySelectorAll("a, button");
+        const primeiro = focaveis[0];
+        const ultimo = focaveis[focaveis.length - 1];
+        if (e.shiftKey && document.activeElement === primeiro) {
+          e.preventDefault();
+          ultimo.focus();
+        } else if (!e.shiftKey && document.activeElement === ultimo) {
+          e.preventDefault();
+          primeiro.focus();
+        }
+      }
+    };
+    window.addEventListener("keydown", tecla);
+    return () => {
+      document.body.style.overflow = anterior;
+      window.removeEventListener("keydown", tecla);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  return (
+    <div className="detalhe" ref={fundo} onClick={sair}>
+      <div
+        className="detalhe__painel"
+        ref={painel}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="detalhe-titulo"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <button type="button" className="detalhe__fechar" ref={fechar} onClick={sair}>
+          Fechar
+        </button>
+        <div className="detalhe__img">
+          <img src={projeto.img} alt={`Imagem do projeto ${projeto.titulo}`} />
+        </div>
+        <div className="detalhe__info">
+          <h3 id="detalhe-titulo">{projeto.titulo}</h3>
+          <p>{projeto.texto}</p>
+          <p className="detalhe__tech">Feito com {formatarLista(projeto.tech)}.</p>
+          {projeto.links.length > 0 && (
+            <div className="detalhe__links">
+              {projeto.links.map((l) => (
+                <a key={l.url} href={l.url} target="_blank" rel="noreferrer">
+                  {l.tipo === "github" ? <FaGithub aria-hidden="true" /> : <FaBehance aria-hidden="true" />}
+                  {l.label}
+                </a>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const formatarLista = (itens) =>
+  new Intl.ListFormat("pt-PT", { style: "long", type: "conjunction" }).format(itens);
 
 export default Projetos;
