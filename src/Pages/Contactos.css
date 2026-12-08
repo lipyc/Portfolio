@@ -1,6 +1,6 @@
 .contactos__grelha {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: clamp(3rem, 6vw, 6rem);
   align-items: start;
 }
@@ -17,7 +17,7 @@
   font-family: var(--display);
   font-stretch: 62%;
   font-weight: 800;
-  font-size: clamp(1.9rem, 4vw, 3.2rem);
+  font-size: clamp(1.45rem, min(7.4vw, 3.6vw + 0.9rem), 3.2rem);
   line-height: 1;
   text-decoration: none;
   overflow-wrap: anywhere;
@@ -51,7 +51,7 @@
 
 .contactos__form {
   display: grid;
-  gap: 1.5rem;
+  gap: clamp(0.9rem, 2.6vh, 1.5rem);
   padding-top: 0.5rem;
 }
 
@@ -78,7 +78,13 @@
   border-radius: 0;
   padding: 0.35rem 0;
   resize: vertical;
+  width: 100%;
+  min-width: 0;
   transition: border-color 0.25s;
+}
+
+.contactos__form textarea {
+  height: clamp(6rem, 22vh, 13rem);
 }
 
 .contactos__form input:focus,
@@ -128,6 +134,6 @@
 
 @media (max-width: 860px) {
   .contactos__grelha {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }

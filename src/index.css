@@ -23,10 +23,13 @@
   --t-3: 1.563rem;
   --t-4: 1.953rem;
   --t-display: clamp(2.6rem, 6.5vw, 5.4rem);
-  --t-nome: clamp(4.4rem, 19vw, 17rem);
+  /* o nome também encolhe em ecrãs baixos (portáteis 720–768px de altura) */
+  --t-nome: clamp(4.4rem, min(19vw, 28svh), 17rem);
 
   --margem: clamp(1.25rem, 5vw, 4.5rem);
   --max: 1360px;
+  /* margem lateral que acompanha a coluna de conteúdo em ecrãs largos */
+  --calha: max(var(--margem), (100% - var(--max)) / 2);
   --cabecalho: 4.5rem; /* altura do cabeçalho fixo */
   --respiro: clamp(2.5rem, 7vh, 5rem); /* espaço vertical igual em todas as secções */
 
@@ -40,6 +43,7 @@
 }
 
 html {
+  overflow-x: clip; /* as marcas de lápis podem passar da margem sem criar scroll lateral */
   font-size: 112.5%; /* 18px */
   scroll-behavior: smooth;
   /* cada secção já reserva o espaço do cabeçalho: âncoras alinham ao topo */
@@ -127,7 +131,7 @@ button {
 
 .secao__titulo {
   font-size: var(--t-display);
-  margin-bottom: clamp(2rem, 5vw, 3.5rem);
+  margin-bottom: clamp(1.5rem, min(5vw, 6vh), 3.5rem);
 }
 
 /* Marca de lápis (SVG esticado à volta de um elemento) */

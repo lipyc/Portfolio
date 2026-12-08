@@ -60,7 +60,7 @@
   grid-column: 1 / 7;
   grid-row: 2;
   align-self: start;
-  margin-top: clamp(2rem, 4vw, 3rem);
+  margin-top: clamp(1.25rem, min(4vw, 4.5vh), 3rem);
   max-width: 34rem;
   visibility: hidden;
 }
