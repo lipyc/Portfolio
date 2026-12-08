@@ -62,7 +62,7 @@
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
   gap: clamp(2rem, 4vw, 3.25rem) clamp(1.25rem, 2.5vw, 2rem);
 }
 
@@ -132,6 +132,33 @@
   font-size: 0.9rem;
   line-height: 1.5;
   color: rgb(217 218 213 / 0.72);
+}
+
+/* Telemóvel: duas colunas, como as tiras de uma folha de contacto.
+   O resumo fica no detalhe, que abre ao tocar. */
+@media (max-width: 600px) {
+  .folha {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.75rem 0.9rem;
+  }
+
+  .fotograma__titulo {
+    margin-top: 0.6rem;
+    font-size: var(--t-2);
+  }
+
+  .fotograma__resumo {
+    display: none;
+  }
+
+  .projetos__filtros {
+    gap: 0.25rem 1.25rem;
+  }
+
+  .projetos__filtros button {
+    font-size: var(--t-1);
+    padding: 0.6rem 0;
+  }
 }
 
 /* ---------- Detalhe do projeto ---------- */
