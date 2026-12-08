@@ -52,8 +52,7 @@ function Header() {
   return (
     <header className={`cabecalho${escuro ? " cabecalho--escuro" : ""}${aberto ? " cabecalho--aberto" : ""}`}>
       <a href="#inicio" className="cabecalho__marca" onClick={() => setAberto(false)}>
-        <img src={logo} alt="" width="34" height="28" />
-        <span>Rodrigo Simões</span>
+        <img src={logo} alt="Rodrigo Simões, voltar ao início" width="44" height="37" />
       </a>
 
       <button

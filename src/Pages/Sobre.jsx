@@ -19,7 +19,7 @@ function Sobre() {
 
         <div className="sobre__texto">
           <p className="sobre__abertura">
-            Tenho 25 anos, sou de Viseu e licenciei-me em Tecnologias e Design de Multimédia no
+            Tenho 26 anos, sou de Viseu e licenciei-me em Tecnologias e Design de Multimédia no
             Instituto Politécnico de Viseu.
           </p>
           <p>

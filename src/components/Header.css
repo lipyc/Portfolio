@@ -36,16 +36,10 @@
 .cabecalho__marca {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
-  text-decoration: none;
-  font-family: var(--display);
-  font-stretch: 80%;
-  font-weight: 700;
-  font-size: var(--t-1);
 }
 
 .cabecalho__marca img {
-  width: 34px;
+  width: 44px;
   height: auto;
 }
 
