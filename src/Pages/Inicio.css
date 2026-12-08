@@ -6,7 +6,8 @@
   padding: calc(var(--cabecalho) + var(--respiro)) var(--margem) var(--respiro);
   display: grid;
   grid-template-columns: repeat(12, 1fr);
-  grid-template-rows: auto 1fr;
+  grid-template-rows: auto auto;
+  align-content: center; /* nome, foto e texto centrados na vertical, em qualquer altura de ecrã */
   column-gap: 1.5rem;
   align-items: end;
 }
