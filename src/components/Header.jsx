@@ -17,24 +17,38 @@ function Header() {
   const [escuro, setEscuro] = useState(false);
   const marcas = useRef({});
 
-  // Secção ativa + cabeçalho invertido sobre a folha de contacto (fundo escuro)
+  // Secção ativa + cabeçalho invertido sobre os projetos (fundo escuro).
+  // Só se medem inícios de secção: a dos projetos fica presa ao ecrã e o GSAP
+  // só corrige a posição dos elementos que vêm depois dela, não os fins.
   useGSAP(() => {
+    const comecou = {};
+    const atualizar = () => {
+      const atual = [...LINKS].reverse().find(({ id }) => comecou[id]);
+      setAtivo(atual ? atual.id : null);
+    };
     LINKS.forEach(({ id }) => {
       ScrollTrigger.create({
         trigger: `#${id}`,
         start: "top 45%",
-        end: "bottom 45%",
+        end: "max",
         onToggle: (self) => {
-          if (self.isActive) setAtivo(id);
-          else setAtivo((atual) => (atual === id ? null : atual));
+          comecou[id] = self.isActive;
+          atualizar();
         },
       });
     });
-    ScrollTrigger.create({
-      trigger: "#projetos",
-      start: "top 60px",
-      end: "bottom 60px",
-      onToggle: (self) => setEscuro(self.isActive),
+
+    const escuro = { projetos: false, contactos: false };
+    ["projetos", "contactos"].forEach((id) => {
+      ScrollTrigger.create({
+        trigger: `#${id}`,
+        start: "top 60px",
+        end: "max",
+        onToggle: (self) => {
+          escuro[id] = self.isActive;
+          setEscuro(escuro.projetos && !escuro.contactos);
+        },
+      });
     });
   });
 

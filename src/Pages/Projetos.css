@@ -1,21 +1,42 @@
-/* A folha de contacto: fundo de película, fotogramas em grelha */
-.projetos {
-  background: var(--pelicula);
-  color: var(--pelicula-texto);
+/* =========================================================
+   Projetos — uma parede de rua
+   Cada projeto é um cartaz colado na parede, um de cada vez.
+   As cores de spray identificam a categoria.
+   ========================================================= */
+.parede {
+  --betao: #1c1d20;
+  --giz: #f1efe8;
+  --spray-web: #19d3e6;
+  --spray-fotografia: #ffd23f;
+  --spray-design: #ff2e88;
   --lapis: #ff4d6a; /* lápis mais claro para contraste no escuro */
+  --pixel: "Silkscreen", ui-monospace, monospace;
+
+  position: relative;
+  height: 100vh;
+  height: 100svh;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  padding: calc(var(--cabecalho) + clamp(1rem, 3vh, 2rem)) var(--calha) clamp(1rem, 3vh, 2rem);
+  overflow: hidden;
+  color: var(--giz);
+  background-color: var(--betao);
+  /* grão de betão */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-.projetos__topo {
+.parede__topo {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 1.5rem 3rem;
-  margin-bottom: clamp(2.5rem, 5vw, 4rem);
+  gap: 0.75rem 3rem;
+  margin-bottom: clamp(0.75rem, 2.5vh, 2rem);
 }
 
-.projetos__topo .secao__titulo {
+.parede__topo .secao__titulo {
   margin-bottom: 0;
+  font-size: clamp(2.2rem, min(5.5vw, 8vh), 4.2rem);
 }
 
 .projetos__filtros {
@@ -34,13 +55,13 @@
   font-stretch: 85%;
   font-weight: 600;
   font-size: var(--t-2);
-  color: rgb(217 218 213 / 0.6);
+  color: rgb(241 239 232 / 0.6);
   transition: color 0.25s;
 }
 
 .projetos__filtros button:hover,
 .projetos__filtros button[aria-pressed="true"] {
-  color: var(--pelicula-texto);
+  color: var(--giz);
 }
 
 .projetos__contagem {
@@ -57,98 +78,276 @@
   height: 0.6rem;
 }
 
-.folha {
+/* ---------- Palco: onde os cartazes trocam ---------- */
+.parede__palco {
+  position: relative;
+  min-height: 0;
+}
+
+.parede__lista {
   list-style: none;
   margin: 0;
   padding: 0;
+  height: 100%;
+}
+
+.cartaz {
+  --spray: var(--spray-web);
+  position: absolute;
+  inset: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
-  gap: clamp(2rem, 4vw, 3.25rem) clamp(1.25rem, 2.5vw, 2rem);
+  grid-template-columns: minmax(0, 1.55fr) minmax(16rem, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  column-gap: clamp(1.5rem, 4vw, 4rem);
+  align-items: end;
+  visibility: hidden;
 }
 
-.fotograma--oculto {
-  display: none;
+.cartaz--fotografia {
+  --spray: var(--spray-fotografia);
 }
 
-.fotograma__botao {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  padding: 0;
-  background: none;
-  border: 0;
-  text-align: left;
-  cursor: pointer;
+.cartaz--design {
+  --spray: var(--spray-design);
 }
 
-.fotograma__botao:focus-visible {
-  outline: none;
+.cartaz--ativo {
+  visibility: visible;
 }
 
-/* Marcação da margem da película: número do fotograma e categoria */
-.fotograma__borda {
-  display: flex;
-  justify-content: space-between;
-  font-family: var(--display);
-  font-stretch: 75%;
-  font-weight: 500;
-  font-size: var(--t-0);
-  color: #c9a24a; /* amarelo das marcas impressas na película */
-  margin-bottom: 0.35rem;
+/* Spray à volta do cartaz: a nuvem de tinta que fica na parede */
+.cartaz::before {
+  content: "";
+  position: absolute;
+  left: 8%;
+  top: 4%;
+  width: 52%;
+  height: 80%;
+  background: radial-gradient(closest-side, var(--spray), transparent);
+  opacity: 0.32;
+  filter: blur(40px);
+  pointer-events: none;
 }
 
-.fotograma__img {
+/* O cartaz colado: papel com cantos de fita-cola */
+.cartaz__poster {
   position: relative;
-  display: block;
+  grid-column: 1;
+  grid-row: 1 / 3;
+  align-self: start;
+  justify-self: start;
+  height: 100%;
+  max-width: 100%;
   aspect-ratio: 3 / 2;
-  background: #111314;
-  outline: 1px solid rgb(255 255 255 / 0.06);
+  margin: 0;
+  padding: clamp(0.35rem, 0.8vw, 0.6rem);
+  background: var(--giz);
+  rotate: var(--rodar);
+  box-shadow: 0 22px 40px -22px rgb(0 0 0 / 0.8);
 }
 
-.fotograma__img img {
+.cartaz__poster::before,
+.cartaz__poster::after {
+  content: "";
+  position: absolute;
+  width: 4.5rem;
+  height: 1.3rem;
+  background: rgb(241 239 232 / 0.55);
+  backdrop-filter: blur(1px);
+}
+
+.cartaz__poster::before {
+  top: -0.55rem;
+  left: -1.4rem;
+  rotate: -38deg;
+}
+
+.cartaz__poster::after {
+  top: -0.55rem;
+  right: -1.4rem;
+  rotate: 34deg;
+}
+
+.cartaz__poster img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: opacity 0.3s;
+  background: #111214;
 }
 
-.fotograma__botao:hover .fotograma__img img,
-.fotograma__botao:focus-visible .fotograma__img img {
-  opacity: 0.88;
+/* Título em stencil: tinta de giz com a sombra de spray desalinhada */
+.cartaz__titulo {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  position: relative;
+  z-index: 1;
+  max-width: 14ch;
+  margin: 0 0 -0.08em -0.04em;
+  font-size: clamp(3rem, min(9vw, 15vh), 9.5rem);
+  font-stretch: 100%;
+  font-weight: 900;
+  line-height: 0.86;
+  color: var(--giz);
+  text-shadow: 0.055em 0.055em 0 var(--spray);
+  overflow-wrap: break-word;
 }
 
-.fotograma__titulo {
-  margin-top: 1rem;
+.cartaz__titulo--longo {
+  max-width: 18ch;
+  font-size: clamp(2.3rem, min(6vw, 10vh), 6.2rem);
+}
+
+.cartaz__info {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: center;
+  max-width: 26rem;
+  padding-bottom: 2rem;
+}
+
+/* Autocolante da categoria */
+.cartaz__autocolante {
+  display: inline-block;
+  padding: 0.25rem 0.7rem 0.3rem;
+  border-radius: 0.3rem;
+  background: var(--spray);
+  color: var(--betao);
   font-family: var(--display);
-  font-stretch: 70%;
+  font-stretch: 85%;
   font-weight: 700;
-  font-size: var(--t-3);
-  line-height: 1.05;
-  color: var(--papel-claro);
-}
-
-.fotograma__resumo {
-  margin-top: 0.35rem;
   font-size: 0.9rem;
-  line-height: 1.5;
-  color: rgb(217 218 213 / 0.72);
+  rotate: -3deg;
 }
 
-/* Telemóvel: duas colunas, como as tiras de uma folha de contacto.
-   O resumo fica no detalhe, que abre ao tocar. */
-@media (max-width: 600px) {
-  .folha {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.75rem 0.9rem;
+.cartaz__resumo {
+  margin: 1.1rem 0 1.5rem;
+  font-size: var(--t-2);
+  line-height: 1.45;
+  color: rgb(241 239 232 / 0.85);
+}
+
+.cartaz__abrir {
+  padding: 0.8rem 1.4rem;
+  border: 2px solid var(--giz);
+  background: none;
+  cursor: pointer;
+  font-family: var(--display);
+  font-stretch: 85%;
+  font-weight: 700;
+  font-size: var(--t-1);
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.cartaz__abrir:hover {
+  background: var(--spray);
+  border-color: var(--spray);
+  color: var(--betao);
+}
+
+/* ---------- Transição: o ecrã enche-se de píxeis de spray ---------- */
+.pixeis {
+  position: absolute;
+  inset: -0.5rem;
+  z-index: 5;
+  display: grid;
+  grid-template-columns: repeat(var(--col), 1fr);
+  grid-template-rows: repeat(var(--lin), 1fr);
+  pointer-events: none;
+}
+
+.pixeis i {
+  display: block;
+  scale: 1.02; /* esconde as frestas entre píxeis */
+  transform: scale(0);
+}
+
+/* ---------- Barra de níveis ---------- */
+.niveis {
+  display: flex;
+  align-items: center;
+  gap: 1rem 1.5rem;
+  margin-top: clamp(0.75rem, 2.5vh, 1.75rem);
+}
+
+.niveis__blocos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.niveis__bloco {
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  border: 2px solid rgb(241 239 232 / 0.45);
+  background: none;
+  cursor: pointer;
+  transition: background-color 0.2s, border-color 0.2s;
+}
+
+.niveis__bloco--feito {
+  border-color: var(--giz);
+  background: var(--giz);
+}
+
+.niveis__bloco[aria-current="true"] {
+  border-color: var(--lapis);
+  background: var(--lapis);
+}
+
+.niveis__bloco:hover {
+  border-color: var(--giz);
+}
+
+.niveis__contador {
+  font-family: var(--pixel);
+  font-size: 1rem;
+  letter-spacing: 0.05em;
+}
+
+/* ---------- Telemóvel ---------- */
+@media (max-width: 700px) {
+  .cartaz {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+    align-content: center;
+    align-items: start;
   }
 
-  .fotograma__titulo {
-    margin-top: 0.6rem;
-    font-size: var(--t-2);
+  .cartaz::before {
+    left: 0;
+    width: 100%;
+    height: 45%;
   }
 
-  .fotograma__resumo {
-    display: none;
+  .cartaz__poster {
+    grid-row: 1;
+    width: calc(100% - 1rem);
+    height: auto;
+    max-height: 36svh;
+    justify-self: center;
+  }
+
+  .cartaz__titulo,
+  .cartaz__titulo--longo {
+    grid-row: 2;
+    margin-top: -0.35em;
+    font-size: clamp(2.6rem, 13vw, 4rem);
+  }
+
+  .cartaz__titulo--longo {
+    font-size: clamp(2rem, 9.5vw, 3rem);
+  }
+
+  .cartaz__info {
+    grid-column: 1;
+    grid-row: 3;
+    padding: 1rem 0 0;
+  }
+
+  .cartaz__resumo {
+    margin: 0.75rem 0 1rem;
+    font-size: var(--t-1);
   }
 
   .projetos__filtros {
@@ -159,6 +358,34 @@
     font-size: var(--t-1);
     padding: 0.6rem 0;
   }
+
+  .niveis__bloco {
+    width: 1.15rem;
+    height: 1.15rem;
+  }
+}
+
+/* ---------- Sem animação: os cartazes ficam uns por baixo dos outros ---------- */
+.parede--estatica {
+  height: auto;
+  display: block;
+}
+
+.parede--estatica .parede__lista {
+  display: grid;
+  gap: clamp(3rem, 8vh, 6rem);
+  margin-top: 2rem;
+}
+
+.parede--estatica .cartaz {
+  position: relative;
+  grid-template-rows: auto auto;
+  visibility: visible;
+}
+
+.parede--estatica .cartaz__poster {
+  width: 100%;
+  height: auto;
 }
 
 /* ---------- Detalhe do projeto ---------- */
