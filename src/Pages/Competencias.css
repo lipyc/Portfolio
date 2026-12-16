@@ -1,6 +1,14 @@
+/* Os traços da tabela são desenhados de fora para dentro: --traco vai de 0 a 1 com o scroll */
+@property --traco {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+
 .competencias__lista {
+  --linha: rgb(27 29 31 / 0.18);
   margin: 0;
-  border-top: 1px solid rgb(27 29 31 / 0.18);
+  background: linear-gradient(var(--linha) 0 0) top left / calc(var(--traco) * 100%) 1px no-repeat;
 }
 
 .competencias__linha {
@@ -9,7 +17,7 @@
   gap: 1.5rem;
   align-items: baseline;
   padding: clamp(0.65rem, 1.9vh, 1.15rem) 0;
-  border-bottom: 1px solid rgb(27 29 31 / 0.18);
+  background: linear-gradient(var(--linha) 0 0) bottom left / calc(var(--traco) * 100%) 1px no-repeat;
 }
 
 .competencias__linha dt {

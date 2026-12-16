@@ -3,6 +3,7 @@ import { FaGithub, FaLinkedinIn, FaInstagram, FaBehance } from "react-icons/fa";
 import me from "../assets/me.webp";
 import Marca from "../components/Marca";
 import { gsap, SplitText, useGSAP } from "../lib/gsap";
+import { comMovimento } from "../lib/animacoes";
 import "./Inicio.css";
 
 const REDES = [
@@ -66,6 +67,18 @@ function Inicio() {
         gsap.set(".inicio__intro", { autoAlpha: 1 });
 
         return () => split.revert();
+      });
+
+      // Ao sair do ecrã, a foto perde o foco e o nome fica para trás.
+      comMovimento(() => {
+        gsap
+          .timeline({
+            defaults: { ease: "none" },
+            scrollTrigger: { trigger: raiz.current, start: "top top", end: "bottom top", scrub: true },
+          })
+          .to(".inicio__nome", { yPercent: 6, autoAlpha: 0.15 }, 0)
+          .to(".inicio__foto", { yPercent: -10, filter: "blur(10px)" }, 0)
+          .to(".inicio__intro", { y: -40, autoAlpha: 0 }, 0);
       });
     },
     { scope: raiz }
