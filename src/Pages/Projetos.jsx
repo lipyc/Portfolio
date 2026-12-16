@@ -2,7 +2,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { FaBehance, FaGithub } from "react-icons/fa";
 import { FiArrowUpRight } from "react-icons/fi";
+import Galeria from "../components/Galeria";
 import Marca from "../components/Marca";
+import { galeriaDe } from "../data/galerias";
 import { CATEGORIAS, PROJETOS } from "../data/projetos";
 import { gsap, ScrollTrigger, desenhar, prefersReducedMotion, useGSAP } from "../lib/gsap";
 import { traduzir, usePreferencias } from "../lib/preferencias";
@@ -52,6 +54,8 @@ function Projetos() {
   const [filtro, setFiltro] = useState("tudo");
   const [ativo, setAtivo] = useState(0);
   const [aberto, setAberto] = useState(null);
+  const [galeria, setGaleria] = useState(null);
+  const origemGaleria = useRef(null);
   const [estatico, setEstatico] = useState(() => prefersReducedMotion());
 
   const lista = useMemo(
@@ -211,6 +215,11 @@ function Projetos() {
     setAberto(projeto);
   };
 
+  const verGaleria = (projeto, botao) => {
+    origemGaleria.current = botao;
+    setGaleria(projeto);
+  };
+
   const atual = lista[ativo] ?? lista[0];
 
   return (
@@ -235,9 +244,16 @@ function Projetos() {
               <img src={p.img} alt="" loading="lazy" />
               <h3>{tr(p.titulo)}</h3>
               <p>{tr(p.resumo)}</p>
-              <button type="button" className="foco__abrir" onClick={(e) => abrir(p, e.currentTarget)}>
-                {t.projetos.ver}
-              </button>
+              <div className="foco__acoes">
+                <button type="button" className="foco__abrir" onClick={(e) => abrir(p, e.currentTarget)}>
+                  {t.projetos.ver}
+                </button>
+                {galeriaDe(p.id) && (
+                  <button type="button" className="foco__galeria" onClick={(e) => verGaleria(p, e.currentTarget)}>
+                    {t.galeria.ver}
+                  </button>
+                )}
+              </div>
             </li>
           ))}
         </ul>
@@ -275,9 +291,16 @@ function Projetos() {
 
           <div className="foco__info" aria-live="polite">
             <p className="foco__resumo">{tr(atual.resumo)}</p>
-            <button type="button" className="foco__abrir" onClick={(e) => abrir(atual, e.currentTarget)}>
-              {t.projetos.ver}
-            </button>
+            <div className="foco__acoes">
+              <button type="button" className="foco__abrir" onClick={(e) => abrir(atual, e.currentTarget)}>
+                {t.projetos.ver}
+              </button>
+              {galeriaDe(atual.id) && (
+                <button type="button" className="foco__galeria" onClick={(e) => verGaleria(atual, e.currentTarget)}>
+                  {t.galeria.ver}
+                </button>
+              )}
+            </div>
           </div>
         </div>
       )}
@@ -287,9 +310,26 @@ function Projetos() {
         createPortal(
           <Detalhe
             projeto={aberto}
+            aoVerGaleria={() => {
+              // a galeria substitui o detalhe; ao fechar, o foco volta ao botão que abriu o detalhe
+              setAberto(null);
+              verGaleria(aberto, origem.current);
+            }}
             aoFechar={() => {
               setAberto(null);
               origem.current?.focus({ preventScroll: true });
+            }}
+          />,
+          document.body
+        )}
+      {galeria &&
+        createPortal(
+          <Galeria
+            titulo={traduzir(galeria.titulo, idioma)}
+            fotos={galeriaDe(galeria.id)}
+            aoFechar={() => {
+              setGaleria(null);
+              origemGaleria.current?.focus({ preventScroll: true });
             }}
           />,
           document.body
@@ -298,7 +338,7 @@ function Projetos() {
   );
 }
 
-function Detalhe({ projeto, aoFechar }) {
+function Detalhe({ projeto, aoFechar, aoVerGaleria }) {
   const { idioma, t } = usePreferencias();
   const tr = (valor) => traduzir(valor, idioma);
   const lista = new Intl.ListFormat(t.projetos.locale, { style: "long", type: "conjunction" }).format(projeto.tech);
@@ -376,8 +416,13 @@ function Detalhe({ projeto, aoFechar }) {
           <p>{tr(projeto.texto)}</p>
           <p className="detalhe__tech">{t.projetos.feitoCom(lista)}</p>
           {projeto.nota && <p className="detalhe__nota">{tr(projeto.nota)}</p>}
-          {projeto.links.length > 0 && (
+          {(projeto.links.length > 0 || galeriaDe(projeto.id)) && (
             <div className="detalhe__links">
+              {galeriaDe(projeto.id) && (
+                <button type="button" className="detalhe__link--demo" onClick={aoVerGaleria}>
+                  {t.galeria.ver}
+                </button>
+              )}
               {projeto.links.map((l) => (
                 <a
                   key={l.url}

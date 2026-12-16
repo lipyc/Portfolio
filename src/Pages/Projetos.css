@@ -208,6 +208,31 @@
   line-height: 1.5;
 }
 
+.foco__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+}
+
+/* o segundo botão é um link discreto ao lado do principal */
+.foco__galeria {
+  padding: 0.3rem 0;
+  background: none;
+  border: 0;
+  border-bottom: 1.5px solid currentColor;
+  cursor: pointer;
+  color: var(--claro);
+  font-family: var(--display);
+  font-stretch: 85%;
+  font-weight: 600;
+  transition: color 0.25s;
+}
+
+.foco__galeria:hover {
+  color: var(--lapis);
+}
+
 .foco__abrir {
   padding: 0.6rem 1.1rem;
   background: var(--claro);
@@ -356,7 +381,8 @@
   margin-top: 1.75rem;
 }
 
-.detalhe__links a {
+.detalhe__links a,
+.detalhe__links button {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
@@ -367,18 +393,21 @@
   font-family: var(--display);
   font-stretch: 85%;
   font-weight: 600;
+  border: 0;
+  cursor: pointer;
   transition: background-color 0.25s;
 }
 
-.detalhe__links a:hover {
+.detalhe__links a:hover,
+.detalhe__links button:hover {
   background: var(--lapis);
 }
 
-.detalhe__links a.detalhe__link--demo {
+.detalhe__links .detalhe__link--demo {
   background: var(--lapis);
 }
 
-.detalhe__links a.detalhe__link--demo:hover {
+.detalhe__links .detalhe__link--demo:hover {
   background: var(--tinta);
 }
 

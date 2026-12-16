@@ -73,6 +73,13 @@ export const TEXTOS = {
       enviado: "Mensagem enviada. Respondo em breve.",
       erro: "Não foi possível enviar a mensagem. Tente de novo ou escreva para o email ao lado.",
     },
+    galeria: {
+      ver: "Ver galeria",
+      fechar: "Fechar",
+      voltar: "Voltar aos projetos",
+      total: (n) => `${n} fotografias`,
+      alt: (titulo, n) => `${titulo}, fotografia ${n}`,
+    },
     rodape: { voltar: "Voltar ao início" },
   },
 
@@ -147,6 +154,13 @@ export const TEXTOS = {
       aEnviar: "Sending…",
       enviado: "Message sent. I'll get back to you soon.",
       erro: "The message couldn't be sent. Try again, or write to the email address shown here.",
+    },
+    galeria: {
+      ver: "View gallery",
+      fechar: "Close",
+      voltar: "Back to projects",
+      total: (n) => `${n} photos`,
+      alt: (titulo, n) => `${titulo}, photo ${n}`,
     },
     rodape: { voltar: "Back to top" },
   },
