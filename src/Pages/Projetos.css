@@ -1,40 +1,36 @@
 /* =========================================================
-   Projetos — uma parede de rua
-   Cada projeto é um cartaz colado na parede, um de cada vez.
-   As cores de spray identificam a categoria.
+   Projetos — câmara escura
+   Os projetos estão empilhados em profundidade. O scroll roda o anel
+   de foco: só o projeto no plano de foco fica nítido; os que esperam
+   ao fundo e os que já passaram ficam desfocados.
    ========================================================= */
-.parede {
-  --betao: #1c1d20;
-  --giz: #f1efe8;
-  --spray-web: #19d3e6;
-  --spray-fotografia: #ffd23f;
-  --spray-design: #ff2e88;
+.foco {
+  --escuro: var(--pelicula);
+  --claro: #e4e5e0;
+  --apagado: rgb(228 229 224 / 0.55);
   --lapis: #ff4d6a; /* lápis mais claro para contraste no escuro */
-  --pixel: "Silkscreen", ui-monospace, monospace;
 
   position: relative;
   height: 100vh;
   height: 100svh;
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
-  padding: calc(var(--cabecalho) + clamp(1rem, 3vh, 2rem)) var(--calha) clamp(1rem, 3vh, 2rem);
+  grid-template-rows: auto minmax(0, 1fr);
+  padding: calc(var(--cabecalho) + clamp(1rem, 3vh, 2rem)) var(--calha) clamp(1.25rem, 4vh, 2.5rem);
   overflow: hidden;
-  color: var(--giz);
-  background-color: var(--betao);
-  /* grão de betão */
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  color: var(--claro);
+  background: var(--escuro);
 }
 
-.parede__topo {
+.foco__topo {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
   gap: 0.75rem 3rem;
-  margin-bottom: clamp(0.75rem, 2.5vh, 2rem);
+  margin-bottom: clamp(0.75rem, 3vh, 2.5rem);
 }
 
-.parede__topo .secao__titulo {
+.foco__topo .secao__titulo {
   margin-bottom: 0;
   font-size: clamp(2.2rem, min(5.5vw, 8vh), 4.2rem);
 }
@@ -55,13 +51,13 @@
   font-stretch: 85%;
   font-weight: 600;
   font-size: var(--t-2);
-  color: rgb(241 239 232 / 0.6);
+  color: var(--apagado);
   transition: color 0.25s;
 }
 
 .projetos__filtros button:hover,
 .projetos__filtros button[aria-pressed="true"] {
-  color: var(--giz);
+  color: var(--claro);
 }
 
 .projetos__contagem {
@@ -78,276 +74,188 @@
   height: 0.6rem;
 }
 
-/* ---------- Palco: onde os cartazes trocam ---------- */
-.parede__palco {
-  position: relative;
+/* ---------- Palco ---------- */
+.foco__palco {
   min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: clamp(1rem, 3vh, 2rem) clamp(1.5rem, 4vw, 4rem);
 }
 
-.parede__lista {
-  list-style: none;
+/* Anel de foco: os títulos deslizam na vertical e desfocam com a distância */
+.foco__titulos {
+  grid-column: 1;
+  grid-row: 1;
+  position: relative;
   margin: 0;
   padding: 0;
-  height: 100%;
+  list-style: none;
+  row-gap: 0.3em;
+  font-family: var(--display);
+  font-size: clamp(2.2rem, min(4.6vw, 8vh), 4.6rem);
+  -webkit-mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent);
+  mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent);
 }
 
-.cartaz {
-  --spray: var(--spray-web);
+.foco__titulo {
   position: absolute;
-  inset: 0;
-  display: grid;
-  grid-template-columns: minmax(0, 1.55fr) minmax(16rem, 1fr);
-  grid-template-rows: minmax(0, 1fr) auto;
-  column-gap: clamp(1.5rem, 4vw, 4rem);
-  align-items: end;
-  visibility: hidden;
+  top: 50%;
+  left: 0;
+  right: 0;
+  translate: 0 -50%;
+  will-change: transform, filter, opacity;
 }
 
-.cartaz--fotografia {
-  --spray: var(--spray-fotografia);
-}
-
-.cartaz--design {
-  --spray: var(--spray-design);
-}
-
-.cartaz--ativo {
-  visibility: visible;
-}
-
-/* Spray à volta do cartaz: a nuvem de tinta que fica na parede */
-.cartaz::before {
-  content: "";
-  position: absolute;
-  left: 8%;
-  top: 4%;
-  width: 52%;
-  height: 80%;
-  background: radial-gradient(closest-side, var(--spray), transparent);
-  opacity: 0.32;
-  filter: blur(40px);
-  pointer-events: none;
-}
-
-/* O cartaz colado: papel com cantos de fita-cola */
-.cartaz__poster {
-  position: relative;
-  grid-column: 1;
-  grid-row: 1 / 3;
-  align-self: start;
-  justify-self: start;
-  height: 100%;
+.foco__titulo button {
+  display: block;
   max-width: 100%;
-  aspect-ratio: 3 / 2;
-  margin: 0;
-  padding: clamp(0.35rem, 0.8vw, 0.6rem);
-  background: var(--giz);
-  rotate: var(--rodar);
-  box-shadow: 0 22px 40px -22px rgb(0 0 0 / 0.8);
+  padding: 0;
+  background: none;
+  border: 0;
+  text-align: left;
+  cursor: pointer;
+  font-family: var(--display);
+  font-stretch: 62%;
+  font-weight: 800;
+  font-size: 1em;
+  line-height: 0.95;
+  letter-spacing: -0.01em;
+  color: var(--claro);
 }
 
-.cartaz__poster::before,
-.cartaz__poster::after {
-  content: "";
+.foco__titulo button.foco__titulo--longo {
+  font-size: 0.62em;
+  line-height: 1;
+}
+
+.foco__titulo button[aria-current] {
+  cursor: zoom-in;
+}
+
+/* Pilha de imagens em profundidade */
+.foco__imagens {
+  grid-column: 2;
+  grid-row: 1 / -1;
+  position: relative;
+  perspective: 1300px;
+  perspective-origin: 35% 45%;
+}
+
+.foco__imagem {
   position: absolute;
-  width: 4.5rem;
-  height: 1.3rem;
-  background: rgb(241 239 232 / 0.55);
-  backdrop-filter: blur(1px);
+  top: 50%;
+  left: 50%;
+  width: min(100%, 46rem, (100svh - 16rem) * 1.5);
+  aspect-ratio: 3 / 2;
+  translate: -58% -40%;
+  cursor: pointer;
+  will-change: transform, filter, opacity;
 }
 
-.cartaz__poster::before {
-  top: -0.55rem;
-  left: -1.4rem;
-  rotate: -38deg;
+.foco__imagem--ativa {
+  cursor: zoom-in;
 }
 
-.cartaz__poster::after {
-  top: -0.55rem;
-  right: -1.4rem;
-  rotate: 34deg;
-}
-
-.cartaz__poster img {
+.foco__imagem img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  background: #111214;
+  background: #2c2e30;
+  box-shadow: 0 2.5rem 4rem -1.5rem rgb(0 0 0 / 0.6);
 }
 
-/* Título em stencil: tinta de giz com a sombra de spray desalinhada */
-.cartaz__titulo {
-  grid-column: 1 / -1;
-  grid-row: 2;
-  position: relative;
-  z-index: 1;
-  max-width: 14ch;
-  margin: 0 0 -0.08em -0.04em;
-  font-size: clamp(3rem, min(9vw, 15vh), 9.5rem);
-  font-stretch: 100%;
-  font-weight: 900;
-  line-height: 0.86;
-  color: var(--giz);
-  text-shadow: 0.055em 0.055em 0 var(--spray);
-  overflow-wrap: break-word;
-}
-
-.cartaz__titulo--longo {
-  max-width: 18ch;
-  font-size: clamp(2.3rem, min(6vw, 10vh), 6.2rem);
-}
-
-.cartaz__info {
-  grid-column: 2;
-  grid-row: 1;
-  align-self: center;
-  max-width: 26rem;
-  padding-bottom: 2rem;
-}
-
-/* Autocolante da categoria */
-.cartaz__autocolante {
-  display: inline-block;
-  padding: 0.25rem 0.7rem 0.3rem;
-  border-radius: 0.3rem;
-  background: var(--spray);
-  color: var(--betao);
-  font-family: var(--display);
-  font-stretch: 85%;
-  font-weight: 700;
-  font-size: 0.9rem;
-  rotate: -3deg;
-}
-
-.cartaz__resumo {
-  margin: 1.1rem 0 1.5rem;
-  font-size: var(--t-2);
-  line-height: 1.45;
-  color: rgb(241 239 232 / 0.85);
-}
-
-.cartaz__abrir {
-  padding: 0.8rem 1.4rem;
-  border: 2px solid var(--giz);
-  background: none;
-  cursor: pointer;
-  font-family: var(--display);
-  font-stretch: 85%;
-  font-weight: 700;
-  font-size: var(--t-1);
-  transition: background-color 0.2s, color 0.2s, border-color 0.2s;
-}
-
-.cartaz__abrir:hover {
-  background: var(--spray);
-  border-color: var(--spray);
-  color: var(--betao);
-}
-
-/* ---------- Transição: o ecrã enche-se de píxeis de spray ---------- */
-.pixeis {
+/* Pontos de focagem automática: os quatro cantos que a câmara acende quando foca */
+.foco__af {
+  --c: var(--lapis);
+  --t: 2px;
+  --l: 1.1rem;
   position: absolute;
-  inset: -0.5rem;
-  z-index: 5;
-  display: grid;
-  grid-template-columns: repeat(var(--col), 1fr);
-  grid-template-rows: repeat(var(--lin), 1fr);
+  inset: -0.7rem;
   pointer-events: none;
+  opacity: 0;
+  scale: 1.04;
+  transition: opacity 0.3s, scale 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.3);
+  background:
+    linear-gradient(var(--c) 0 0) top left / var(--l) var(--t),
+    linear-gradient(var(--c) 0 0) top left / var(--t) var(--l),
+    linear-gradient(var(--c) 0 0) top right / var(--l) var(--t),
+    linear-gradient(var(--c) 0 0) top right / var(--t) var(--l),
+    linear-gradient(var(--c) 0 0) bottom left / var(--l) var(--t),
+    linear-gradient(var(--c) 0 0) bottom left / var(--t) var(--l),
+    linear-gradient(var(--c) 0 0) bottom right / var(--l) var(--t),
+    linear-gradient(var(--c) 0 0) bottom right / var(--t) var(--l);
+  background-repeat: no-repeat;
 }
 
-.pixeis i {
-  display: block;
-  scale: 1.02; /* esconde as frestas entre píxeis */
-  transform: scale(0);
+.foco__imagem--ativa .foco__af {
+  opacity: 1;
+  scale: 1;
+  transition-delay: 0.15s;
 }
 
-/* ---------- Barra de níveis ---------- */
-.niveis {
-  display: flex;
-  align-items: center;
-  gap: 1rem 1.5rem;
-  margin-top: clamp(0.75rem, 2.5vh, 1.75rem);
+/* Texto do projeto em foco */
+.foco__info {
+  grid-column: 1;
+  grid-row: 2;
+  max-width: 30rem;
 }
 
-.niveis__blocos {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.3rem;
+.foco__resumo {
+  margin: 0 0 1rem;
+  color: var(--apagado);
+  font-size: var(--t-1);
+  line-height: 1.5;
 }
 
-.niveis__bloco {
-  width: 1.5rem;
-  height: 1.5rem;
-  padding: 0;
-  border: 2px solid rgb(241 239 232 / 0.45);
-  background: none;
+.foco__abrir {
+  padding: 0.6rem 1.1rem;
+  background: var(--claro);
+  color: var(--escuro);
+  border: 0;
   cursor: pointer;
-  transition: background-color 0.2s, border-color 0.2s;
+  font-family: var(--display);
+  font-stretch: 85%;
+  font-weight: 600;
+  transition: background-color 0.25s, color 0.25s;
 }
 
-.niveis__bloco--feito {
-  border-color: var(--giz);
-  background: var(--giz);
-}
-
-.niveis__bloco[aria-current="true"] {
-  border-color: var(--lapis);
+.foco__abrir:hover {
   background: var(--lapis);
+  color: #fff;
 }
 
-.niveis__bloco:hover {
-  border-color: var(--giz);
-}
-
-.niveis__contador {
-  font-family: var(--pixel);
-  font-size: 1rem;
-  letter-spacing: 0.05em;
-}
-
-/* ---------- Telemóvel ---------- */
-@media (max-width: 700px) {
-  .cartaz {
+/* ---------- Ecrãs estreitos: imagem em cima, anel de foco por baixo ---------- */
+@media (max-width: 760px) {
+  .foco__palco {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto auto auto;
-    align-content: center;
-    align-items: start;
+    grid-template-rows: minmax(0, 1fr) clamp(6.5rem, 18svh, 10rem) auto;
+    gap: clamp(0.75rem, 2vh, 1.25rem);
   }
 
-  .cartaz::before {
-    left: 0;
-    width: 100%;
-    height: 45%;
-  }
-
-  .cartaz__poster {
-    grid-row: 1;
-    width: calc(100% - 1rem);
-    height: auto;
-    max-height: 36svh;
-    justify-self: center;
-  }
-
-  .cartaz__titulo,
-  .cartaz__titulo--longo {
-    grid-row: 2;
-    margin-top: -0.35em;
-    font-size: clamp(2.6rem, 13vw, 4rem);
-  }
-
-  .cartaz__titulo--longo {
-    font-size: clamp(2rem, 9.5vw, 3rem);
-  }
-
-  .cartaz__info {
+  .foco__imagens {
     grid-column: 1;
-    grid-row: 3;
-    padding: 1rem 0 0;
+    grid-row: 1;
+    perspective-origin: 50% 40%;
   }
 
-  .cartaz__resumo {
-    margin: 0.75rem 0 1rem;
-    font-size: var(--t-1);
+  .foco__imagem {
+    width: min(82%, (100svh - 22rem) * 1.5);
+    translate: -55% -38%;
+  }
+
+  .foco__titulos {
+    grid-row: 2;
+    font-size: clamp(1.9rem, 9vw, 2.6rem);
+  }
+
+  .foco__info {
+    grid-row: 3;
+  }
+
+  .foco__resumo {
+    margin-bottom: 0.75rem;
+    font-size: 0.9rem;
   }
 
   .projetos__filtros {
@@ -358,34 +266,38 @@
     font-size: var(--t-1);
     padding: 0.6rem 0;
   }
-
-  .niveis__bloco {
-    width: 1.15rem;
-    height: 1.15rem;
-  }
 }
 
-/* ---------- Sem animação: os cartazes ficam uns por baixo dos outros ---------- */
-.parede--estatica {
+/* ---------- Movimento reduzido: grelha simples, tudo nítido ---------- */
+.foco--estatico {
   height: auto;
-  display: block;
+  min-height: 100svh;
 }
 
-.parede--estatica .parede__lista {
+.foco__grelha {
   display: grid;
-  gap: clamp(3rem, 8vh, 6rem);
-  margin-top: 2rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  gap: 2.5rem 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.parede--estatica .cartaz {
-  position: relative;
-  grid-template-rows: auto auto;
-  visibility: visible;
-}
-
-.parede--estatica .cartaz__poster {
+.foco__cartao img {
   width: 100%;
-  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  background: #2c2e30;
+}
+
+.foco__cartao h3 {
+  margin: 1rem 0 0.4rem;
+  font-size: var(--t-4);
+}
+
+.foco__cartao p {
+  margin: 0 0 1rem;
+  color: var(--apagado);
 }
 
 /* ---------- Detalhe do projeto ---------- */
