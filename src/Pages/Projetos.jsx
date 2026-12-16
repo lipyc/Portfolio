@@ -8,27 +8,48 @@ import { gsap, ScrollTrigger, desenhar, prefersReducedMotion, useGSAP } from "..
 import "./Projetos.css";
 
 const contar = (cat) => (cat === "tudo" ? PROJETOS.length : PROJETOS.filter((p) => p.categoria === cat).length);
-const nomeCategoria = (id) => CATEGORIAS.find((c) => c.id === id).label;
 
-// Grelha de píxeis da transição (colunas × linhas)
-const PIXEIS = { col: 16, lin: 9 };
-const PIXEIS_MOBILE = { col: 8, lin: 12 };
 // Distância de scroll por projeto, em % da altura do ecrã
-const PASSO = 75;
+const PASSO = 70;
+// Quantos projetos ficam visíveis de cada lado do que está em foco
+const ALCANCE = 3;
+
+// Posição de cada imagem em função da distância (d) ao plano de foco.
+// d < 0: já passou, vem na direção de quem vê e desfoca por estar perto demais.
+// d > 0: espera ao fundo, desfocada por estar longe.
+function posicaoImagem(d) {
+  const a = Math.abs(d);
+  if (d < 0) {
+    return {
+      x: d * -4, // %
+      y: d * -2,
+      z: a * 520,
+      rodar: 0,
+      blur: Math.min(a * 16, 24),
+      opacidade: Math.max(0, 1 - a * 1.25),
+    };
+  }
+  return {
+    x: d * 30,
+    y: d * -13,
+    z: d * -420,
+    rodar: Math.min(d, 1) * -14,
+    blur: Math.min(d * 6, 18),
+    opacidade: Math.max(0, 1 - d * 0.24),
+  };
+}
 
 function Projetos() {
   const raiz = useRef(null);
   const marcasFiltro = useRef({});
   const origem = useRef(null);
   const st = useRef(null);
-  const mostrado = useRef(0);
-  const alvo = useRef(0);
-  const transicao = useRef(null);
+  const ativoRef = useRef(0);
+  const voltar = useRef(false);
   const [filtro, setFiltro] = useState("tudo");
   const [ativo, setAtivo] = useState(0);
   const [aberto, setAberto] = useState(null);
   const [estatico, setEstatico] = useState(() => prefersReducedMotion());
-  const [grelha, setGrelha] = useState(PIXEIS);
 
   const lista = useMemo(
     () => (filtro === "tudo" ? PROJETOS : PROJETOS.filter((p) => p.categoria === filtro)),
@@ -36,75 +57,114 @@ function Projetos() {
   );
 
   useEffect(() => {
-    const mqMovimento = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const mqMobile = window.matchMedia("(max-width: 700px)");
-    const atualizar = () => {
-      setEstatico(mqMovimento.matches);
-      setGrelha(mqMobile.matches ? PIXEIS_MOBILE : PIXEIS);
-    };
-    atualizar();
-    mqMovimento.addEventListener("change", atualizar);
-    mqMobile.addEventListener("change", atualizar);
-    return () => {
-      mqMovimento.removeEventListener("change", atualizar);
-      mqMobile.removeEventListener("change", atualizar);
-    };
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const atualizar = () => setEstatico(mq.matches);
+    mq.addEventListener("change", atualizar);
+    return () => mq.removeEventListener("change", atualizar);
   }, []);
 
   useEffect(() => {
     CATEGORIAS.forEach(({ id }) => desenhar(marcasFiltro.current[id], { reverse: id !== filtro, duration: 0.45 }));
   }, [filtro]);
 
-  // Troca de projeto: os píxeis enchem o palco com a cor de spray do próximo
-  // projeto, o projeto muda por baixo e os píxeis desfazem-se.
-  const trocar = (novo) => {
-    alvo.current = novo;
-    if (transicao.current || novo === mostrado.current) return;
-    const palco = raiz.current.querySelector(".parede__palco");
-    const pixeis = palco.querySelectorAll(".pixeis i");
-    const cor = getComputedStyle(palco.querySelectorAll(".cartaz")[novo]).getPropertyValue("--spray");
-    gsap.set(pixeis, { backgroundColor: cor });
-    transicao.current = gsap
-      .timeline({
-        onComplete: () => {
-          transicao.current = null;
-          if (alvo.current !== mostrado.current) trocar(alvo.current);
-        },
-      })
-      .to(pixeis, { scale: 1, duration: 0.14, ease: "steps(2)", stagger: { amount: 0.26, from: "random" } })
-      .call(() => {
-        mostrado.current = alvo.current;
-        setAtivo(alvo.current);
-      })
-      .to(pixeis, { scale: 0, duration: 0.14, ease: "steps(2)", stagger: { amount: 0.3, from: "random" } }, "+=0.04");
-  };
-
-  // A secção fica presa ao ecrã; o scroll escolhe o projeto.
+  // A secção fica presa ao ecrã e o scroll move o plano de foco pela pilha de projetos.
   useGSAP(
     () => {
-      transicao.current?.kill();
-      transicao.current = null;
-      mostrado.current = alvo.current = 0;
+      ativoRef.current = 0;
       setAtivo(0);
-      gsap.set(raiz.current.querySelectorAll(".pixeis i"), { scale: 0 });
-      if (estatico || lista.length < 2) return;
+      if (estatico) return;
 
       const n = lista.length;
-      st.current = ScrollTrigger.create({
-        trigger: raiz.current,
-        pin: true,
-        start: "top top",
-        end: () => `+=${(n - 1) * PASSO}%`,
-        refreshPriority: 1, // antes dos gatilhos do cabeçalho, que dependem desta altura
-        snap: { snapTo: 1 / (n - 1), duration: { min: 0.2, max: 0.45 }, delay: 0.08, ease: "power1.inOut" },
-        onUpdate: (self) => {
-          const i = Math.round(self.progress * (n - 1));
-          if (i !== alvo.current) trocar(i);
+      const imagens = gsap.utils.toArray(".foco__imagem", raiz.current);
+      const titulos = gsap.utils.toArray(".foco__titulo", raiz.current);
+      const coluna = raiz.current.querySelector(".foco__titulos");
+
+      // centro de cada título na coluna (os títulos longos ocupam duas linhas)
+      let centros = [];
+      const medir = () => {
+        let topo = 0;
+        const espaco = parseFloat(getComputedStyle(coluna).rowGap) || 0;
+        centros = titulos.map((t) => {
+          const h = t.offsetHeight;
+          const c = topo + h / 2;
+          topo += h + espaco;
+          return c;
+        });
+      };
+      const centroEm = (p) => {
+        const a = Math.floor(p);
+        const b = Math.min(a + 1, n - 1);
+        return centros[a] + (centros[b] - centros[a]) * (p - a);
+      };
+
+      const desenharEm = (p) => {
+        imagens.forEach((el, i) => {
+          const d = i - p;
+          if (Math.abs(d) > ALCANCE + 0.5) {
+            el.style.visibility = "hidden";
+            return;
+          }
+          const { x, y, z, rodar, blur, opacidade } = posicaoImagem(d);
+          el.style.visibility = opacidade > 0.01 ? "visible" : "hidden";
+          el.style.transform = `translate3d(${x}%, ${y}%, ${z}px) rotateY(${rodar}deg)`;
+          el.style.filter = blur > 0.2 ? `blur(${blur.toFixed(1)}px)` : "none";
+          el.style.opacity = opacidade;
+          el.style.zIndex = 100 - Math.round(d * 10);
+        });
+        const centro = centroEm(p);
+        titulos.forEach((el, i) => {
+          const d = i - p;
+          const a = Math.abs(d);
+          if (a > ALCANCE + 0.5) {
+            el.style.visibility = "hidden";
+            return;
+          }
+          el.style.visibility = "visible";
+          el.style.transform = `translateY(${(centros[i] - centro).toFixed(1)}px)`;
+          el.style.filter = a > 0.08 ? `blur(${Math.min(a * 3.2, 9).toFixed(1)}px)` : "none";
+          el.style.opacity = Math.max(0, 1 - a * 0.3);
+        });
+        const novo = Math.round(p);
+        if (novo !== ativoRef.current) {
+          ativoRef.current = novo;
+          setAtivo(novo);
+        }
+      };
+
+      medir();
+      const estado = { p: 0 };
+      desenharEm(0);
+      if (n < 2) return;
+
+      const tween = gsap.to(estado, {
+        p: n - 1,
+        ease: "none",
+        onUpdate: () => desenharEm(estado.p),
+        scrollTrigger: {
+          trigger: raiz.current,
+          pin: true,
+          start: "top top",
+          end: () => `+=${(n - 1) * PASSO}%`,
+          scrub: 0.6,
+          refreshPriority: 1, // antes dos gatilhos do cabeçalho, que dependem desta altura
+          snap: { snapTo: 1 / (n - 1), inertia: false, duration: { min: 0.25, max: 0.6 }, delay: 0.1, ease: "power2.inOut" },
+          onRefresh: () => {
+            medir();
+            desenharEm(estado.p);
+          },
         },
       });
+      st.current = tween.scrollTrigger;
       // Os gatilhos do cabeçalho foram criados antes deste: recalcula-os
       // com a altura extra que a secção presa acrescenta à página.
-      const recalcular = requestAnimationFrame(() => ScrollTrigger.refresh());
+      const recalcular = requestAnimationFrame(() => {
+        ScrollTrigger.refresh();
+        // depois de trocar o filtro, começa no primeiro projeto da nova sequência
+        if (voltar.current && st.current) {
+          voltar.current = false;
+          window.scrollTo({ top: st.current.start, behavior: "instant" });
+        }
+      });
       return () => {
         cancelAnimationFrame(recalcular);
         st.current = null;
@@ -113,31 +173,15 @@ function Projetos() {
     { scope: raiz, dependencies: [lista, estatico], revertOnUpdate: true }
   );
 
-  // Ao entrar um projeto: o cartaz é colado na parede e o título é pintado.
+  // O texto do projeto em foco entra a focar, como a imagem.
   useGSAP(
     () => {
       if (estatico) return;
-      const cartaz = raiz.current.querySelectorAll(".cartaz")[ativo];
-      if (!cartaz) return;
-      gsap
-        .timeline()
-        .fromTo(
-          cartaz.querySelector(".cartaz__poster"),
-          { scale: 1.08, rotate: -4, autoAlpha: 0 },
-          { scale: 1, rotate: 0, autoAlpha: 1, duration: 0.45, ease: "back.out(2)" }
-        )
-        .fromTo(
-          cartaz.querySelector(".cartaz__titulo"),
-          { clipPath: "inset(0 100% 0 0)" },
-          { clipPath: "inset(0 0% 0 0)", duration: 0.5, ease: "power2.inOut" },
-          0.1
-        )
-        .fromTo(
-          cartaz.querySelectorAll(".cartaz__info > *"),
-          { autoAlpha: 0, y: 10 },
-          { autoAlpha: 1, y: 0, stagger: 0.05, duration: 0.35 },
-          0.25
-        );
+      gsap.fromTo(
+        raiz.current.querySelectorAll(".foco__info > *"),
+        { autoAlpha: 0, filter: "blur(8px)" },
+        { autoAlpha: 1, filter: "blur(0px)", duration: 0.5, stagger: 0.06, ease: "power2.out", clearProps: "filter" }
+      );
     },
     { scope: raiz, dependencies: [ativo, lista, estatico] }
   );
@@ -145,13 +189,16 @@ function Projetos() {
   const escolherFiltro = (cat) => {
     if (cat === filtro) return;
     // volta ao início da secção antes de trocar a sequência
-    if (st.current) window.scrollTo({ top: st.current.start, behavior: "instant" });
+    if (st.current) {
+      window.scrollTo({ top: st.current.start, behavior: "instant" });
+      voltar.current = true;
+    }
     setFiltro(cat);
   };
 
-  // Barra de níveis: salta para um projeto
+  // Leva o plano de foco até um projeto
   const saltar = (i) => {
-    if (!st.current) return;
+    if (!st.current || lista.length < 2) return;
     const { start, end } = st.current;
     window.scrollTo({ top: start + ((end - start) * i) / (lista.length - 1) });
   };
@@ -161,14 +208,11 @@ function Projetos() {
     setAberto(projeto);
   };
 
+  const atual = lista[ativo] ?? lista[0];
+
   return (
-    <section
-      id="projetos"
-      className={`projetos parede${estatico ? " parede--estatica" : ""}`}
-      ref={raiz}
-      aria-roledescription="sequência de projetos"
-    >
-      <div className="parede__topo">
+    <section id="projetos" className={`projetos foco${estatico ? " foco--estatico" : ""}`} ref={raiz}>
+      <div className="foco__topo">
         <h2 className="secao__titulo">Projetos</h2>
 
         <div className="projetos__filtros" role="group" aria-label="Filtrar projetos">
@@ -181,73 +225,58 @@ function Projetos() {
         </div>
       </div>
 
-      <div className="parede__palco">
-        <ol className="parede__lista">
-          {lista.map((p, i) => {
-            const visivel = estatico || i === ativo;
-            return (
-              <li
-                key={p.id}
-                className={`cartaz cartaz--${p.categoria}${visivel ? " cartaz--ativo" : ""}`}
-                aria-hidden={!visivel}
-                inert={!visivel}
-                style={{ "--rodar": `${[-1.6, 1.2, -0.6, 1.8][i % 4]}deg` }}
-              >
-                <figure className="cartaz__poster">
-                  <img src={p.img} alt="" loading={i < 2 ? "eager" : "lazy"} />
-                </figure>
-
-                <h3 className={`cartaz__titulo${p.titulo.length > 18 ? " cartaz__titulo--longo" : ""}`}>
-                  {p.titulo}
-                </h3>
-
-                <div className="cartaz__info">
-                  <span className="cartaz__autocolante">{nomeCategoria(p.categoria)}</span>
-                  <p className="cartaz__resumo">{p.resumo}</p>
-                  <button type="button" className="cartaz__abrir" onClick={(e) => abrir(p, e.currentTarget)}>
-                    Ver projeto
-                  </button>
-                </div>
-              </li>
-            );
-          })}
-        </ol>
-
-        {!estatico && (
-          <div
-            className="pixeis"
-            aria-hidden="true"
-            style={{ "--col": grelha.col, "--lin": grelha.lin }}
-          >
-            {Array.from({ length: grelha.col * grelha.lin }, (_, i) => (
-              <i key={i} />
-            ))}
-          </div>
-        )}
-      </div>
-
-      {!estatico && lista.length > 1 && (
-        <nav className="niveis" aria-label="Escolher projeto">
-          <div className="niveis__blocos">
+      {estatico ? (
+        <ul className="foco__grelha">
+          {lista.map((p) => (
+            <li key={p.id} className="foco__cartao">
+              <img src={p.img} alt="" loading="lazy" />
+              <h3>{p.titulo}</h3>
+              <p>{p.resumo}</p>
+              <button type="button" className="foco__abrir" onClick={(e) => abrir(p, e.currentTarget)}>
+                Ver projeto
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <div className="foco__palco">
+          <div className="foco__imagens" aria-hidden="true">
             {lista.map((p, i) => (
-              <button
+              <div
                 key={p.id}
-                type="button"
-                className={`niveis__bloco${i <= ativo ? " niveis__bloco--feito" : ""}`}
-                aria-label={`Ir para ${p.titulo}`}
-                aria-current={i === ativo ? "true" : undefined}
-                onClick={() => saltar(i)}
-              />
+                className={`foco__imagem${i === ativo ? " foco__imagem--ativa" : ""}`}
+                onClick={(e) =>
+                  i === ativo ? abrir(p, raiz.current.querySelector(".foco__abrir") ?? e.currentTarget) : saltar(i)
+                }
+              >
+                <img src={p.img} alt="" loading={i < 3 ? "eager" : "lazy"} decoding="async" />
+                <span className="foco__af" />
+              </div>
             ))}
           </div>
-          <span className="niveis__contador" aria-live="polite">
-            <span className="sr-only">Projeto </span>
-            {String(ativo + 1).padStart(2, "0")}
-            <span aria-hidden="true">/</span>
-            <span className="sr-only"> de </span>
-            {String(lista.length).padStart(2, "0")}
-          </span>
-        </nav>
+
+          <ol className="foco__titulos" aria-label="Escolher projeto">
+            {lista.map((p, i) => (
+              <li key={p.id} className="foco__titulo">
+                <button
+                  type="button"
+                  aria-current={i === ativo ? "true" : undefined}
+                  className={p.titulo.length > 18 ? "foco__titulo--longo" : undefined}
+                  onClick={(e) => (i === ativo ? abrir(p, e.currentTarget) : saltar(i))}
+                >
+                  {p.titulo}
+                </button>
+              </li>
+            ))}
+          </ol>
+
+          <div className="foco__info" aria-live="polite">
+            <p className="foco__resumo">{atual.resumo}</p>
+            <button type="button" className="foco__abrir" onClick={(e) => abrir(atual, e.currentTarget)}>
+              Ver projeto
+            </button>
+          </div>
+        </div>
       )}
 
       {/* Fora da secção: enquanto está presa ao ecrã, a secção cria o seu próprio contexto de camadas */}
