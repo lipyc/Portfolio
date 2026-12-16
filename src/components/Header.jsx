@@ -2,16 +2,14 @@ import { useEffect, useRef, useState } from "react";
 import logo from "../assets/logo-mark.png";
 import Marca from "./Marca";
 import { ScrollTrigger, desenhar, useGSAP } from "../lib/gsap";
+import { usePreferencias } from "../lib/preferencias";
 import "./Header.css";
 
-const LINKS = [
-  { id: "sobre", label: "Sobre" },
-  { id: "competencias", label: "Competências" },
-  { id: "projetos", label: "Projetos" },
-  { id: "contactos", label: "Contactos" },
-];
+const LINKS = [{ id: "sobre" }, { id: "competencias" }, { id: "projetos" }, { id: "contactos" }];
 
 function Header() {
+  const { idioma, t, tema, trocarIdioma, trocarTema } = usePreferencias();
+  const c = t.cabecalho;
   const [aberto, setAberto] = useState(false);
   const [ativo, setAtivo] = useState(null);
   const [escuro, setEscuro] = useState(false);
@@ -50,7 +48,9 @@ function Header() {
         },
       });
     });
-  });
+    // As secções Sobre, Competências e Contactos são montadas de novo ao mudar de idioma:
+    // os gatilhos são recriados para seguirem os elementos novos.
+  }, { dependencies: [idioma], revertOnUpdate: true });
 
   useEffect(() => {
     LINKS.forEach(({ id }) => desenhar(marcas.current[id], { reverse: id !== ativo, duration: 0.5 }));
@@ -66,8 +66,26 @@ function Header() {
   return (
     <header className={`cabecalho${escuro ? " cabecalho--escuro" : ""}${aberto ? " cabecalho--aberto" : ""}`}>
       <a href="#inicio" className="cabecalho__marca" onClick={() => setAberto(false)}>
-        <img src={logo} alt="Rodrigo Simões, voltar ao início" width="44" height="37" />
+        <img src={logo} alt={c.inicio} width="44" height="37" />
       </a>
+
+      <div className="cabecalho__opcoes">
+        <button type="button" className="cabecalho__idioma" aria-label={c.idioma} lang={c.idiomaLang} onClick={trocarIdioma}>
+          {c.idiomaCurto}
+        </button>
+        <button
+          type="button"
+          className="cabecalho__tema"
+          aria-label={tema === "escuro" ? c.temaClaro : c.temaEscuro}
+          onClick={(e) => trocarTema(e.currentTarget)}
+        >
+          {/* um disco meio exposto: a metade clara roda para o lado da luz */}
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
+            <path className="cabecalho__tema-metade" d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" />
+          </svg>
+        </button>
+      </div>
 
       <button
         className="cabecalho__menu"
@@ -75,18 +93,18 @@ function Header() {
         aria-controls="navegacao"
         onClick={() => setAberto((v) => !v)}
       >
-        {aberto ? "Fechar" : "Menu"}
+        {aberto ? c.fechar : c.menu}
       </button>
 
-      <nav id="navegacao" className="cabecalho__nav" aria-label="Principal">
-        {LINKS.map(({ id, label }) => (
+      <nav id="navegacao" className="cabecalho__nav" aria-label={c.navegacao}>
+        {LINKS.map(({ id }) => (
           <a
             key={id}
             href={`#${id}`}
             aria-current={ativo === id ? "location" : undefined}
             onClick={() => setAberto(false)}
           >
-            {label}
+            {c.links[id]}
             <Marca tipo="sublinhado" espessura={2.5} ref={(el) => (marcas.current[id] = el)} />
           </a>
         ))}

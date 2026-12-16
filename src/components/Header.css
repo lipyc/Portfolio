@@ -46,6 +46,57 @@
 .cabecalho__nav {
   display: flex;
   gap: clamp(1.25rem, 3vw, 2.5rem);
+  margin-left: auto;
+}
+
+/* Idioma e tema: à direita da navegação, separados por um traço fino */
+.cabecalho__opcoes {
+  order: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding-left: clamp(1rem, 2vw, 1.5rem);
+  border-left: 1px solid var(--fio-forte);
+}
+
+.cabecalho--escuro .cabecalho__opcoes {
+  border-left-color: rgb(217 218 213 / 0.3);
+}
+
+.cabecalho__opcoes button {
+  display: grid;
+  place-items: center;
+  min-width: 2.25rem;
+  height: 2.25rem;
+  padding: 0 0.35rem;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  font-family: var(--display);
+  font-stretch: 90%;
+  font-weight: 600;
+  font-size: 0.85rem;
+  letter-spacing: 0.02em;
+  transition: color 0.25s;
+}
+
+.cabecalho__opcoes button:hover {
+  color: var(--lapis);
+}
+
+.cabecalho__tema svg {
+  width: 1.3rem;
+  height: 1.3rem;
+}
+
+.cabecalho__tema-metade {
+  transform-origin: 12px 12px;
+  transition: transform 0.6s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+/* no escuro, a metade preenchida passa para o outro lado */
+[data-tema="escuro"] .cabecalho__tema-metade {
+  transform: rotate(180deg);
 }
 
 .cabecalho__nav a {
@@ -86,6 +137,18 @@
 @media (max-width: 760px) {
   .cabecalho__menu {
     display: block;
+    order: 2;
+  }
+
+  .cabecalho {
+    gap: 0.75rem;
+  }
+
+  .cabecalho__opcoes {
+    margin-left: auto;
+    padding-left: 0;
+    border-left: 0;
+    gap: 0.15rem;
   }
 
   .cabecalho__nav {
@@ -96,7 +159,7 @@
     padding: 0.5rem var(--calha) 1.5rem;
     background: var(--papel);
     color: var(--tinta);
-    box-shadow: 0 24px 40px -24px rgb(27 29 31 / 0.35);
+    box-shadow: 0 24px 40px -24px rgb(0 0 0 / 0.35);
     clip-path: inset(0 0 100% 0);
     visibility: hidden;
     transition: clip-path 0.45s cubic-bezier(0.65, 0, 0.35, 1), visibility 0s 0.45s;

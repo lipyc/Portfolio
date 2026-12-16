@@ -6,6 +6,19 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Rodrigo Simões — desenvolvimento web, design gráfico e fotografia. Viseu, Portugal." />
     <meta name="theme-color" content="#ECEDE8" />
+    <script>
+      // tema e idioma antes do primeiro desenho: sem clarão ao abrir no modo escuro
+      (function () {
+        var tema, idioma;
+        try { tema = localStorage.getItem("tema"); idioma = localStorage.getItem("idioma"); } catch (e) {}
+        if (tema !== "claro" && tema !== "escuro")
+          tema = window.matchMedia("(prefers-color-scheme: dark)").matches ? "escuro" : "claro";
+        if (idioma !== "pt" && idioma !== "en")
+          idioma = (navigator.language || "pt").toLowerCase().indexOf("pt") === 0 ? "pt" : "en";
+        document.documentElement.dataset.tema = tema;
+        document.documentElement.lang = idioma === "pt" ? "pt-PT" : "en";
+      })();
+    </script>
     <title>Rodrigo Simões — Web, design e fotografia</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

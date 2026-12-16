@@ -4,6 +4,7 @@ import me from "../assets/me.webp";
 import Marca from "../components/Marca";
 import { gsap, SplitText, useGSAP } from "../lib/gsap";
 import { comMovimento } from "../lib/animacoes";
+import { usePreferencias } from "../lib/preferencias";
 import "./Inicio.css";
 
 const REDES = [
@@ -14,6 +15,7 @@ const REDES = [
 ];
 
 function Inicio() {
+  const { t } = usePreferencias();
   const raiz = useRef(null);
   const circulo = useRef(null);
 
@@ -91,16 +93,13 @@ function Inicio() {
       </h1>
 
       <figure className="inicio__foto">
-        <img src={me} alt="Retrato de Rodrigo Simões de óculos escuros" width="1200" height="1800" />
+        <img src={me} alt={t.inicio.fotoAlt} width="1200" height="1800" />
         <Marca tipo="circulo" espessura={2.6} inset="-9% -14%" ref={circulo} />
       </figure>
 
       <div className="inicio__intro">
-        <p>
-          Desenvolvo aplicações web, desenho identidades visuais e fotografo pessoas, carros e
-          cidades. Formado em Tecnologias e Design de Multimédia, em Viseu.
-        </p>
-        <ul className="inicio__redes" aria-label="Redes">
+        <p>{t.inicio.intro}</p>
+        <ul className="inicio__redes" aria-label={t.inicio.redes}>
           {REDES.map(({ label, href, Icon }) => (
             <li key={label}>
               <a href={href} target="_blank" rel="noopener noreferrer">

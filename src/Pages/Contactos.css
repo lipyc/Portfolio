@@ -81,7 +81,7 @@
   color: var(--tinta);
   background: transparent;
   border: 0;
-  border-bottom: 1.5px solid rgb(27 29 31 / 0.35);
+  border-bottom: 1.5px solid var(--fio-forte);
   border-radius: 0;
   padding: 0.35rem 0;
   resize: vertical;

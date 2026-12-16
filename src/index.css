@@ -12,6 +12,9 @@
   --lapis: #c8173a;
   --pelicula: #232527;
   --pelicula-texto: #d9dad5;
+  --moldura: #f6f6f3; /* margem branca das provas fotográficas */
+  --fio: rgb(27 29 31 / 0.18); /* linhas finas */
+  --fio-forte: rgb(27 29 31 / 0.35);
 
   --display: "Archivo", "Arial Narrow", sans-serif;
   --texto: "Source Serif 4", Georgia, serif;
@@ -34,6 +37,23 @@
   --respiro: clamp(2.5rem, 7vh, 5rem); /* espaço vertical igual em todas as secções */
 
   color-scheme: light;
+}
+
+/* Câmara escura: o mesmo papel, visto com a luz apagada.
+   As provas fotográficas mantêm a margem clara, como papel impresso. */
+:root[data-tema="escuro"] {
+  --papel: #1c1d1f;
+  --papel-claro: #26282b;
+  --tinta: #e6e6e1;
+  --grafite: #a2a6ab;
+  --lapis: #ff5470;
+  --pelicula: #121315;
+  --pelicula-texto: #d9dad5;
+  --moldura: #dedfd9;
+  --fio: rgb(230 230 225 / 0.16);
+  --fio-forte: rgb(230 230 225 / 0.32);
+
+  color-scheme: dark;
 }
 
 *,
@@ -159,11 +179,18 @@ button {
   font-stretch: 85%;
   font-size: 0.85rem;
   color: var(--grafite);
-  border-top: 1px solid rgb(27 29 31 / 0.18);
+  border-top: 1px solid var(--fio);
 }
 
 .rodape a:hover {
   color: var(--lapis);
+}
+
+/* A troca de tema é uma revelação circular (ver preferencias.jsx), não um cruzamento */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -3,11 +3,14 @@ import emailjs from "@emailjs/browser";
 import Marca from "../components/Marca";
 import { gsap, useGSAP } from "../lib/gsap";
 import { comMovimento, revelarTitulo } from "../lib/animacoes";
+import { usePreferencias } from "../lib/preferencias";
 import "./Contactos.css";
 
 const EMAIL = "rodrigosamuel8@gmail.com";
 
 function Contactos() {
+  const { t: textos } = usePreferencias();
+  const t = textos.contactos;
   const raiz = useRef(null);
   const formRef = useRef(null);
   const sublinhado = useRef(null);
@@ -75,48 +78,45 @@ function Contactos() {
     <section id="contactos" className="secao contactos" ref={raiz}>
       <div className="secao__interior contactos__grelha">
         <div className="contactos__direto">
-          <h2 className="secao__titulo">Vamos falar</h2>
-          <p className="contactos__nota">
-            Tem um projeto, uma vaga ou uma sessão fotográfica em mente? Escreva-me diretamente ou use
-            o formulário.
-          </p>
+          <h2 className="secao__titulo">{t.titulo}</h2>
+          <p className="contactos__nota">{t.nota}</p>
           <a className="contactos__email" href={`mailto:${EMAIL}`}>
             {EMAIL}
             <Marca tipo="sublinhado" espessura={3} ref={sublinhado} />
           </a>
           <button type="button" className="contactos__copiar" onClick={copiar}>
-            {copiado ? "Email copiado" : "Copiar email"}
+            {copiado ? t.copiado : t.copiar}
           </button>
           <span className="sr-only" aria-live="polite">
-            {copiado ? "Email copiado para a área de transferência" : ""}
+            {copiado ? t.copiadoLeitor : ""}
           </span>
         </div>
 
         <form ref={formRef} className="contactos__form" onSubmit={enviar}>
           <label>
-            Nome
+            {t.nome}
             <input type="text" name="from_name" autoComplete="name" required />
           </label>
           <label>
-            Email
+            {t.email}
             <input type="email" name="from_email" autoComplete="email" required />
           </label>
           <label>
-            Assunto
+            {t.assunto}
             <input type="text" name="title" required />
           </label>
           <label>
-            Mensagem
+            {t.mensagem}
             <textarea name="message" rows="5" required />
           </label>
 
           <div className="contactos__acoes">
             <button type="submit" disabled={estado === "a-enviar"}>
-              {estado === "a-enviar" ? "A enviar…" : "Enviar mensagem"}
+              {estado === "a-enviar" ? t.aEnviar : t.enviar}
             </button>
             <p className={`contactos__estado contactos__estado--${estado}`} role="status">
-              {estado === "enviado" && "Mensagem enviada. Respondo em breve."}
-              {estado === "erro" && "Não foi possível enviar a mensagem. Tente de novo ou escreva para o email ao lado."}
+              {estado === "enviado" && t.enviado}
+              {estado === "erro" && t.erro}
             </p>
           </div>
         </form>
