@@ -12,14 +12,25 @@ function Sobre() {
       comMovimento(() => {
         const desfazerTitulo = revelarTitulo(raiz.current.querySelector(".sobre__titulo"));
 
-        // A foto é pousada na mesa e revela-se como papel no revelador.
-        gsap
-          .timeline({
-            defaults: { ease: "none" },
-            scrollTrigger: { trigger: ".sobre__foto", start: "top 95%", end: "center 50%", scrub: 0.6 },
-          })
-          .from(".sobre__foto", { y: 90, rotation: -5 }, 0)
-          .from(".sobre__foto img", { filter: "grayscale(1) brightness(2.3) contrast(0.35)" }, 0);
+        // A foto é pousada na mesa com o scroll; termina quando a secção chega ao topo.
+        gsap.from(".sobre__foto", {
+          y: 90,
+          rotation: -5,
+          ease: "none",
+          scrollTrigger: { trigger: raiz.current, start: "top bottom", end: "top 15%", scrub: 0.6 },
+        });
+        // e revela-se como papel no revelador, até ao fim, mesmo que o scroll pare a meio
+        gsap.fromTo(
+          ".sobre__foto img",
+          { filter: "grayscale(1) brightness(2.3) contrast(0.35)" },
+          {
+            filter: "grayscale(0) brightness(1) contrast(1)",
+            duration: 2.2,
+            ease: "power2.out",
+            clearProps: "filter",
+            scrollTrigger: { trigger: ".sobre__foto", start: "top 80%", once: true },
+          }
+        );
 
         // O primeiro parágrafo ganha tinta palavra a palavra, ao ritmo da leitura.
         const abertura = SplitText.create(".sobre__abertura", { type: "words" });
@@ -27,18 +38,23 @@ function Sobre() {
           opacity: 0.15,
           stagger: 0.1,
           ease: "none",
-          scrollTrigger: { trigger: ".sobre__abertura", start: "top 85%", end: "bottom 50%", scrub: true },
+          // termina quando a secção chega ao topo, para nunca ficar a meio
+          scrollTrigger: { trigger: raiz.current, start: "top 55%", end: "top 5%", scrub: true },
         });
 
-        gsap.from(".sobre__texto > p:not(.sobre__abertura)", {
-          autoAlpha: 0,
-          y: 18,
-          filter: "blur(6px)",
-          stagger: 0.12,
-          duration: 0.8,
-          clearProps: "filter",
-          scrollTrigger: { trigger: ".sobre__abertura", start: "bottom 70%", once: true },
-        });
+        gsap.fromTo(
+          ".sobre__texto > p:not(.sobre__abertura)",
+          { autoAlpha: 0, y: 18, filter: "blur(6px)" },
+          {
+            autoAlpha: 1,
+            y: 0,
+            filter: "blur(0px)",
+            stagger: 0.12,
+            duration: 0.8,
+            clearProps: "filter",
+            scrollTrigger: { trigger: ".sobre__abertura", start: "bottom 70%", once: true },
+          }
+        );
 
         return () => {
           desfazerTitulo();

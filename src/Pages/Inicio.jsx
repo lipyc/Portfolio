@@ -77,7 +77,7 @@ function Inicio() {
             scrollTrigger: { trigger: raiz.current, start: "top top", end: "bottom top", scrub: true },
           })
           .to(".inicio__nome", { yPercent: 6, autoAlpha: 0.15 }, 0)
-          .to(".inicio__foto", { yPercent: -10, filter: "blur(10px)" }, 0)
+          .fromTo(".inicio__foto", { yPercent: 0, filter: "blur(0px)" }, { yPercent: -10, filter: "blur(10px)" }, 0)
           .to(".inicio__intro", { y: -40, autoAlpha: 0 }, 0);
       });
     },
