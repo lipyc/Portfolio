@@ -1,9 +1,56 @@
+import { useRef } from "react";
 import aboutImg from "../assets/about.webp";
+import { gsap, SplitText, useGSAP } from "../lib/gsap";
+import { comMovimento, revelarTitulo } from "../lib/animacoes";
 import "./Sobre.css";
 
 function Sobre() {
+  const raiz = useRef(null);
+
+  useGSAP(
+    () => {
+      comMovimento(() => {
+        const desfazerTitulo = revelarTitulo(raiz.current.querySelector(".sobre__titulo"));
+
+        // A foto é pousada na mesa e revela-se como papel no revelador.
+        gsap
+          .timeline({
+            defaults: { ease: "none" },
+            scrollTrigger: { trigger: ".sobre__foto", start: "top 95%", end: "center 50%", scrub: 0.6 },
+          })
+          .from(".sobre__foto", { y: 90, rotation: -5 }, 0)
+          .from(".sobre__foto img", { filter: "grayscale(1) brightness(2.3) contrast(0.35)" }, 0);
+
+        // O primeiro parágrafo ganha tinta palavra a palavra, ao ritmo da leitura.
+        const abertura = SplitText.create(".sobre__abertura", { type: "words" });
+        gsap.from(abertura.words, {
+          opacity: 0.15,
+          stagger: 0.1,
+          ease: "none",
+          scrollTrigger: { trigger: ".sobre__abertura", start: "top 85%", end: "bottom 50%", scrub: true },
+        });
+
+        gsap.from(".sobre__texto > p:not(.sobre__abertura)", {
+          autoAlpha: 0,
+          y: 18,
+          filter: "blur(6px)",
+          stagger: 0.12,
+          duration: 0.8,
+          clearProps: "filter",
+          scrollTrigger: { trigger: ".sobre__abertura", start: "bottom 70%", once: true },
+        });
+
+        return () => {
+          desfazerTitulo();
+          abertura.revert();
+        };
+      });
+    },
+    { scope: raiz }
+  );
+
   return (
-    <section id="sobre" className="secao sobre">
+    <section id="sobre" className="secao sobre" ref={raiz}>
       <div className="secao__interior sobre__grelha">
         <h2 className="secao__titulo sobre__titulo">Sobre mim</h2>
 

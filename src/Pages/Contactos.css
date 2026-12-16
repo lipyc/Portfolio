@@ -21,9 +21,16 @@
   line-height: 1;
   text-decoration: none;
   overflow-wrap: anywhere;
-  border-bottom: 3px solid var(--lapis);
+  position: relative;
   padding-bottom: 0.15rem;
   transition: color 0.25s;
+}
+
+.contactos__email .marca--sublinhado {
+  left: -2%;
+  width: 104%;
+  bottom: -0.45rem;
+  height: 0.55rem;
 }
 
 .contactos__email:hover {
