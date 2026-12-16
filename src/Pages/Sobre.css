@@ -18,7 +18,7 @@
   width: min(100%, calc((100svh - var(--cabecalho) - 2 * var(--respiro) - 10rem) * 0.72));
   margin: 0;
   padding: 0.5rem 0.5rem 1.8rem;
-  background: var(--papel-claro);
+  background: var(--moldura);
   box-shadow: 0 1px 2px rgb(27 29 31 / 0.12), 0 18px 36px -18px rgb(27 29 31 / 0.35);
   transform: rotate(-1.6deg);
 }

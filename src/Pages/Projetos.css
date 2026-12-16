@@ -320,7 +320,6 @@
   grid-template-columns: 1.2fr 1fr;
   background: var(--papel-claro);
   color: var(--tinta);
-  --lapis: #c8173a;
 }
 
 .detalhe__img {

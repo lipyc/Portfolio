@@ -10,11 +10,12 @@ import {
 import { useRef } from "react";
 import { gsap, useGSAP } from "../lib/gsap";
 import { comMovimento, revelarTitulo } from "../lib/animacoes";
+import { usePreferencias } from "../lib/preferencias";
 import "./Competencias.css";
 
 const AREAS = [
   {
-    area: "Frontend",
+    area: "frontend",
     ferramentas: [
       ["HTML", FaHtml5],
       ["CSS", FaCss3Alt],
@@ -23,11 +24,11 @@ const AREAS = [
       ["GSAP", SiGreensock],
     ],
   },
-  { area: "Backend", ferramentas: [["Node.js", FaNodeJs]] },
-  { area: "Mobile", ferramentas: [["Flutter", SiFlutter]] },
-  { area: "Base de dados", ferramentas: [["PostgreSQL", SiPostgresql]] },
+  { area: "backend", ferramentas: [["Node.js", FaNodeJs]] },
+  { area: "mobile", ferramentas: [["Flutter", SiFlutter]] },
+  { area: "dados", ferramentas: [["PostgreSQL", SiPostgresql]] },
   {
-    area: "Design",
+    area: "design",
     ferramentas: [
       ["Figma", FaFigma],
       ["Illustrator", SiAdobeillustrator],
@@ -35,7 +36,7 @@ const AREAS = [
     ],
   },
   {
-    area: "Fotografia",
+    area: "fotografia",
     ferramentas: [
       ["Lightroom", SiAdobelightroom],
       ["Photoshop", SiAdobephotoshop],
@@ -44,6 +45,7 @@ const AREAS = [
 ];
 
 function Competencias() {
+  const { t } = usePreferencias();
   const raiz = useRef(null);
 
   // Cada linha da tabela é traçada a lápis e a área entra com ela.
@@ -74,11 +76,11 @@ function Competencias() {
   return (
     <section id="competencias" className="secao competencias" ref={raiz}>
       <div className="secao__interior">
-        <h2 className="secao__titulo">Competências</h2>
+        <h2 className="secao__titulo">{t.competencias.titulo}</h2>
         <dl className="competencias__lista">
           {AREAS.map(({ area, ferramentas }) => (
             <div className="competencias__linha" key={area}>
-              <dt>{area}</dt>
+              <dt>{t.competencias.areas[area]}</dt>
               <dd>
                 <ul>
                   {ferramentas.map(([nome, Icon]) => (

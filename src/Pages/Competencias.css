@@ -6,7 +6,7 @@
 }
 
 .competencias__lista {
-  --linha: rgb(27 29 31 / 0.18);
+  --linha: var(--fio);
   margin: 0;
   background: linear-gradient(var(--linha) 0 0) top left / calc(var(--traco) * 100%) 1px no-repeat;
 }

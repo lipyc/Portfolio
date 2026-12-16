@@ -5,6 +5,7 @@ import { FiArrowUpRight } from "react-icons/fi";
 import Marca from "../components/Marca";
 import { CATEGORIAS, PROJETOS } from "../data/projetos";
 import { gsap, ScrollTrigger, desenhar, prefersReducedMotion, useGSAP } from "../lib/gsap";
+import { traduzir, usePreferencias } from "../lib/preferencias";
 import "./Projetos.css";
 
 const contar = (cat) => (cat === "tudo" ? PROJETOS.length : PROJETOS.filter((p) => p.categoria === cat).length);
@@ -40,6 +41,8 @@ function posicaoImagem(d) {
 }
 
 function Projetos() {
+  const { idioma, t } = usePreferencias();
+  const tr = (valor) => traduzir(valor, idioma);
   const raiz = useRef(null);
   const marcasFiltro = useRef({});
   const origem = useRef(null);
@@ -213,12 +216,12 @@ function Projetos() {
   return (
     <section id="projetos" className={`projetos foco${estatico ? " foco--estatico" : ""}`} ref={raiz}>
       <div className="foco__topo">
-        <h2 className="secao__titulo">Projetos</h2>
+        <h2 className="secao__titulo">{t.projetos.titulo}</h2>
 
-        <div className="projetos__filtros" role="group" aria-label="Filtrar projetos">
+        <div className="projetos__filtros" role="group" aria-label={t.projetos.filtrar}>
           {CATEGORIAS.map(({ id, label }) => (
             <button key={id} type="button" aria-pressed={filtro === id} onClick={() => escolherFiltro(id)}>
-              {label} <span className="projetos__contagem">{contar(id)}</span>
+              {tr(label)} <span className="projetos__contagem">{contar(id)}</span>
               <Marca tipo="sublinhado" espessura={2.5} ref={(el) => (marcasFiltro.current[id] = el)} />
             </button>
           ))}
@@ -230,10 +233,10 @@ function Projetos() {
           {lista.map((p) => (
             <li key={p.id} className="foco__cartao">
               <img src={p.img} alt="" loading="lazy" />
-              <h3>{p.titulo}</h3>
-              <p>{p.resumo}</p>
+              <h3>{tr(p.titulo)}</h3>
+              <p>{tr(p.resumo)}</p>
               <button type="button" className="foco__abrir" onClick={(e) => abrir(p, e.currentTarget)}>
-                Ver projeto
+                {t.projetos.ver}
               </button>
             </li>
           ))}
@@ -255,25 +258,25 @@ function Projetos() {
             ))}
           </div>
 
-          <ol className="foco__titulos" aria-label="Escolher projeto">
+          <ol className="foco__titulos" aria-label={t.projetos.escolher}>
             {lista.map((p, i) => (
               <li key={p.id} className="foco__titulo">
                 <button
                   type="button"
                   aria-current={i === ativo ? "true" : undefined}
-                  className={p.titulo.length > 18 ? "foco__titulo--longo" : undefined}
+                  className={tr(p.titulo).length > 18 ? "foco__titulo--longo" : undefined}
                   onClick={(e) => (i === ativo ? abrir(p, e.currentTarget) : saltar(i))}
                 >
-                  {p.titulo}
+                  {tr(p.titulo)}
                 </button>
               </li>
             ))}
           </ol>
 
           <div className="foco__info" aria-live="polite">
-            <p className="foco__resumo">{atual.resumo}</p>
+            <p className="foco__resumo">{tr(atual.resumo)}</p>
             <button type="button" className="foco__abrir" onClick={(e) => abrir(atual, e.currentTarget)}>
-              Ver projeto
+              {t.projetos.ver}
             </button>
           </div>
         </div>
@@ -296,6 +299,9 @@ function Projetos() {
 }
 
 function Detalhe({ projeto, aoFechar }) {
+  const { idioma, t } = usePreferencias();
+  const tr = (valor) => traduzir(valor, idioma);
+  const lista = new Intl.ListFormat(t.projetos.locale, { style: "long", type: "conjunction" }).format(projeto.tech);
   const fundo = useRef(null);
   const painel = useRef(null);
   const fechar = useRef(null);
@@ -307,9 +313,10 @@ function Detalhe({ projeto, aoFechar }) {
       .timeline()
       .from(fundo.current, { autoAlpha: 0, duration: 0.3, ease: "none" })
       .from(painel.current, { clipPath: "inset(100% 0% 0% 0%)", duration: 0.6, ease: "power4.inOut" }, 0)
-      .from(
+      .fromTo(
         painel.current.querySelector("img"),
-        { filter: "grayscale(1) brightness(2.2) contrast(0.4)", duration: 1.4, ease: "power2.out" },
+        { filter: "grayscale(1) brightness(2.2) contrast(0.4)" },
+        { filter: "grayscale(0) brightness(1) contrast(1)", duration: 1.4, ease: "power2.out" },
         0.3
       )
       .from(painel.current.querySelectorAll(".detalhe__info > *"), { autoAlpha: 0, y: 12, stagger: 0.06, duration: 0.5 }, 0.35);
@@ -359,16 +366,16 @@ function Detalhe({ projeto, aoFechar }) {
         onClick={(e) => e.stopPropagation()}
       >
         <button type="button" className="detalhe__fechar" ref={fechar} onClick={sair}>
-          Fechar
+          {t.projetos.fechar}
         </button>
         <div className="detalhe__img">
-          <img src={projeto.img} alt={`Imagem do projeto ${projeto.titulo}`} />
+          <img src={projeto.img} alt={t.projetos.imagem(tr(projeto.titulo))} />
         </div>
         <div className="detalhe__info">
-          <h3 id="detalhe-titulo">{projeto.titulo}</h3>
-          <p>{projeto.texto}</p>
-          <p className="detalhe__tech">Feito com {formatarLista(projeto.tech)}.</p>
-          {projeto.nota && <p className="detalhe__nota">{projeto.nota}</p>}
+          <h3 id="detalhe-titulo">{tr(projeto.titulo)}</h3>
+          <p>{tr(projeto.texto)}</p>
+          <p className="detalhe__tech">{t.projetos.feitoCom(lista)}</p>
+          {projeto.nota && <p className="detalhe__nota">{tr(projeto.nota)}</p>}
           {projeto.links.length > 0 && (
             <div className="detalhe__links">
               {projeto.links.map((l) => (
@@ -380,7 +387,7 @@ function Detalhe({ projeto, aoFechar }) {
                 >
                   {l.tipo === "github" && <FaGithub aria-hidden="true" />}
                   {l.tipo === "behance" && <FaBehance aria-hidden="true" />}
-                  {l.label}
+                  {tr(l.label)}
                   {l.tipo === "demo" && <FiArrowUpRight aria-hidden="true" />}
                 </a>
               ))}
@@ -391,8 +398,5 @@ function Detalhe({ projeto, aoFechar }) {
     </div>
   );
 }
-
-const formatarLista = (itens) =>
-  new Intl.ListFormat("pt-PT", { style: "long", type: "conjunction" }).format(itens);
 
 export default Projetos;
